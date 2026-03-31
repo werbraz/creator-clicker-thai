@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ครีเอเตอร์คลิกเกอร์</title>
+  <title>เหมืองแร่คลิกเกอร์ ⛏️</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
@@ -13,9 +13,7 @@
       theme: {
         extend: {
           colors: {
-            neon: '#a855f7',
-            darkBg: '#0f172a',
-            glass: 'rgba(255, 255, 255, 0.1)',
+            darkBg: '#0c0a06',
           }
         }
       }
@@ -23,327 +21,148 @@
   </script>
 </head>
 
-<body class="bg-darkBg text-white min-h-screen flex flex-col font-sans overflow-x-hidden md:overflow-hidden">
-  <!-- Header: Stats -->
-  <header
-    class="p-4 md:p-6 border-b border-white/10 flex flex-col md:flex-row justify-between items-center backdrop-blur-md bg-white/5 z-10 w-full shadow-lg gap-4 md:gap-0 relative">
-    <div class="text-center md:text-left">
-      <h1
-        class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 neon-text-glow leading-tight pb-1">
-        ครีเอเตอร์คลิกเกอร์</h1>
-      <p class="text-xs md:text-sm text-gray-400 mt-0.5">เริ่มต้นเส้นทางสู่ 1 ล้านซับสไครบ์เบอร์</p>
-    </div>
-    <div
-      class="flex gap-2 md:gap-4 items-center bg-black/30 p-2 md:p-4 rounded-xl md:rounded-2xl border border-white/5 shadow-inner w-full md:w-auto justify-around relative z-20 flex-wrap">
-      <div class="flex flex-col items-center flex-1 min-w-[80px]">
-        <span class="text-[10px] md:text-xs text-blue-400 uppercase tracking-widest font-bold">ระดับช่อง</span>
-        <span id="tier-name"
-          class="text-sm md:text-xl font-bold text-white tracking-tight shrink-0 flex items-center gap-1 md:gap-2">
-          <i class="fa-solid fa-trophy text-blue-400 text-sm md:text-xl"></i> เริ่มทำช่อง
-        </span>
-      </div>
-      <div class="w-px h-6 md:h-10 bg-white/10 hidden md:block"></div>
-      <div class="flex flex-col items-center flex-1 min-w-[80px]">
-        <span class="text-[10px] md:text-xs text-sky-400 uppercase tracking-widest font-bold">เพชร</span>
-        <span id="diamond-count"
-          class="text-lg md:text-3xl font-bold text-sky-300 tracking-tight shrink-0 flex items-center gap-1 md:gap-2">
-          <i class="fa-regular fa-gem text-sky-400 text-sm md:text-xl"></i> 0
-        </span>
-      </div>
-      <div class="w-px h-6 md:h-10 bg-white/10"></div>
-      <div class="flex flex-col items-center flex-1 min-w-[80px]">
-        <span class="text-[10px] md:text-xs text-gray-400 uppercase tracking-widest font-bold">ยอดวิวรวม</span>
-        <span id="total-views"
-          class="text-lg md:text-3xl font-bold text-white tracking-tight shrink-0 flex items-center gap-1 md:gap-2">
-          <i class="fa-solid fa-eye text-purple-400 text-sm md:text-xl"></i> 0
-        </span>
-      </div>
-      <div class="w-px h-6 md:h-10 bg-white/10"></div>
-      <div class="flex flex-col items-center flex-1 min-w-[80px]">
-        <span class="text-[10px] md:text-xs text-gray-400 uppercase tracking-widest font-bold">วิว / วินาที</span>
-        <span id="views-per-sec"
-          class="text-lg md:text-3xl font-bold text-gray-200 shrink-0 flex items-center gap-1 md:gap-2">
-          <i class="fa-solid fa-bolt text-yellow-400 text-sm md:text-xl"></i> 0
-        </span>
-      </div>
-      <div class="w-px h-6 md:h-10 bg-white/10"></div>
-      <div class="flex flex-col items-center flex-1 min-w-[80px]">
-        <span class="text-[10px] md:text-xs text-pink-400 uppercase tracking-widest font-bold">ผู้ติดตาม</span>
-        <span id="total-subs"
-          class="text-lg md:text-3xl font-bold text-pink-500 shrink-0 flex items-center gap-1 md:gap-2">
-          <i class="fa-solid fa-users text-pink-400 text-sm md:text-xl"></i> 0
-        </span>
-      </div>
-      <!-- Mobile Menu Toggle Button -->
-      <button id="mobile-menu-btn"
-        class="absolute -bottom-10 right-4 md:hidden bg-slate-800 border border-white/20 text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center z-20">
-        <i class="fa-solid fa-bars"></i>
-      </button>
+<body class="bg-[#0c0a06] text-white min-h-screen flex flex-col font-sans overflow-x-hidden">
 
-      <!-- Feature Buttons container -->
-      <div id="feature-buttons-container"
-        class="hidden md:flex absolute top-full right-4 mt-2 md:static md:mt-0 bg-slate-900/95 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border border-white/10 md:border-none rounded-2xl md:rounded-none p-3 md:p-0 flex-col md:flex-row justify-center gap-2 md:translate-x-0 md:ml-4 z-20 shadow-xl md:shadow-none w-48 md:w-auto">
-        <!-- Missions Button -->
-        <button id="open-missions-btn"
-          class="w-full md:w-auto min-w-[100px] bg-gradient-to-br from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-4 py-2 rounded-xl md:rounded-full text-sm font-bold shadow-lg border border-white/20 transition-transform active:scale-95 flex items-center gap-2 justify-start md:justify-center">
-          <i class="fa-solid fa-list-check w-5 text-center"></i> <span>ภารกิจ</span>
-        </button>
-        <!-- Inventory Button -->
-        <button id="open-inventory-btn"
-          class="w-full md:w-auto min-w-[100px] bg-gradient-to-br from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white px-4 py-2 rounded-xl md:rounded-full text-sm font-bold shadow-lg border border-white/20 transition-transform active:scale-95 flex items-center gap-2 justify-start md:justify-center">
-          <i class="fa-solid fa-briefcase w-5 text-center"></i> <span>คลังอุปกรณ์</span>
-        </button>
-        <!-- Gacha Button -->
-        <button id="open-gacha-btn"
-          class="w-full md:w-auto min-w-[100px] bg-gradient-to-br from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 text-white px-4 py-2 rounded-xl md:rounded-full text-sm font-bold shadow-[0_0_15px_rgba(236,72,153,0.5)] border border-pink-400/30 transition-transform active:scale-95 flex items-center gap-2 justify-start md:justify-center">
-          <i class="fa-solid fa-box-open w-5 text-center"></i> <span>สุ่มตู้</span>
-        </button>
-        <!-- Achievements Button -->
-        <button id="open-achievements-btn"
-          class="w-full md:w-auto min-w-[100px] bg-gradient-to-br from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-white px-4 py-2 rounded-xl md:rounded-full text-sm font-bold shadow-lg border border-white/20 transition-transform active:scale-95 flex items-center gap-2 justify-start md:justify-center">
-          <i class="fa-solid fa-medal w-5 text-center"></i> <span>ฉายา</span>
-        </button>
+  <!-- Header Stats -->
+  <header class="p-3 border-b border-amber-900/30 bg-black/60 backdrop-blur-md z-10 shadow-lg sticky top-0">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="text-center md:text-left shrink-0">
+        <h1 class="text-xl md:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300">
+          ⛏️ เหมืองแร่คลิกเกอร์
+        </h1>
+        <p class="text-[10px] text-stone-500">ขุดแร่ → ขาย → อัปเกรด → รวย!</p>
+      </div>
+
+      <div class="flex gap-2 flex-wrap justify-center">
+        <div class="stat-card bg-amber-950/70 border-amber-700/40">
+          <span class="stat-label text-amber-600">ทองคำ</span>
+          <span id="stat-gold" class="stat-value text-amber-300">💰 0</span>
+        </div>
+        <div class="stat-card bg-slate-900/70 border-slate-700/40">
+          <span class="stat-label text-slate-400">ชั้นขุด</span>
+          <span id="stat-depth" class="stat-value text-slate-200">⛏️ ชั้น 1</span>
+        </div>
+        <div class="stat-card bg-stone-900/70 border-stone-700/40">
+          <span class="stat-label text-stone-400">กระเป๋า</span>
+          <span id="stat-bag" class="stat-value text-stone-200">🎒 0/20</span>
+        </div>
+        <div id="stat-worker-wrap" class="stat-card bg-green-950/70 border-green-800/40 hidden">
+          <span class="stat-label text-green-600">ออโต้</span>
+          <span id="stat-worker" class="stat-value text-green-300">👷 0/วิ</span>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 flex flex-col md:flex-row overflow-x-hidden md:overflow-hidden relative z-0">
+  <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
 
-    <!-- Left Panel: Clicker Area -->
-    <section class="flex-1 flex flex-col items-center justify-center p-6 md:p-8 relative min-h-[50vh] md:min-h-0"
-      id="clicker-area">
-      <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-20">
-        <div class="w-96 h-96 bg-purple-600 rounded-full blur-[100px] mix-blend-screen"></div>
+    <!-- Left: Mine Area -->
+    <section class="flex-1 flex flex-col items-center justify-center p-6 md:p-8 relative min-h-[50vh] md:min-h-0" id="mine-area">
+      <!-- Atmosphere glow -->
+      <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-15">
+        <div id="atmo-glow" class="w-96 h-96 rounded-full blur-[130px] bg-amber-600 transition-colors duration-1000"></div>
       </div>
 
-      <button id="main-click-btn"
-        class="relative group outline-none focus:outline-none transition-transform duration-100 ease-out z-10">
-        <div
-          class="absolute inset-0 bg-gradient-to-tr from-purple-600 to-pink-500 rounded-full blur-xl opacity-50 group-hover:opacity-100 group-active:opacity-80 transition-opacity">
+      <!-- Depth Badge -->
+      <div class="mb-5 text-center z-10">
+        <div class="inline-flex items-center gap-2 bg-black/50 border border-stone-700/40 px-4 py-2 rounded-full">
+          <span id="depth-emoji" class="text-xl">🌱</span>
+          <span id="depth-name" class="font-bold text-amber-300 text-sm">ผิวดิน</span>
         </div>
-        <div
-          class="w-48 h-48 md:w-64 md:h-64 bg-slate-800 rounded-full border-4 border-purple-500/50 shadow-[0_0_50px_rgba(168,85,247,0.4)] flex items-center justify-center relative overflow-hidden group-hover:scale-105 group-active:scale-95 transition-transform duration-200">
+        <p id="depth-desc" class="text-xs text-stone-500 mt-2">พื้นที่ขุดเริ่มต้น มีหินและถ่านหิน</p>
+      </div>
+
+      <!-- Mine Button -->
+      <button id="mine-btn" class="relative group outline-none focus:outline-none z-10 select-none cursor-pointer">
+        <div id="mine-ring" class="absolute inset-[-10px] rounded-full opacity-0 group-hover:opacity-60 blur-xl transition-opacity duration-300 bg-amber-500"></div>
+        <div id="mine-inner" class="w-44 h-44 md:w-60 md:h-60 bg-gradient-to-br from-stone-700 to-stone-900 rounded-full border-4 border-amber-600/50 shadow-[0_0_40px_rgba(217,119,6,0.3)] flex flex-col items-center justify-center relative overflow-hidden">
           <div class="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none"></div>
-          <i
-            class="fa-solid fa-camera-retro text-5xl md:text-7xl text-white group-hover:text-purple-200 group-active:scale-90 transition-all"></i>
+          <span id="mine-btn-emoji" class="text-4xl mb-1 relative z-10">🌱</span>
+          <i class="fa-solid fa-hammer text-4xl md:text-5xl text-amber-300 relative z-10 group-active:scale-90 transition-transform duration-100"></i>
+          <span class="text-[10px] text-stone-500 mt-1 relative z-10">แตะเพื่อขุด!</span>
         </div>
-        <!-- Dynamic floating texts will be appended here via JS -->
       </button>
-      <p class="mt-8 md:mt-12 text-gray-400 text-sm md:text-lg">คลิกที่กล้องเพื่ออัปโหลดวิดีโอ!</p>
-      <div class="flex items-center gap-4 mt-2">
-        <p
-          class="text-xs md:text-sm text-purple-300 bg-purple-900/40 px-4 py-1 rounded-full border border-purple-500/30">
-          <span id="click-power">1</span> วิว / คลิก
-        </p>
-        <button id="toggle-autoclick-btn"
-          class="hidden text-xs md:text-sm font-bold bg-green-600/50 hover:bg-green-500/80 text-green-200 px-4 py-1 rounded-full border border-green-500/50 transition-colors flex items-center gap-2">
-          <i id="autoclick-icon" class="fa-solid fa-play"></i>
-          <span id="autoclick-status">เปิดออโต้คลิก</span>
-        </button>
+
+      <!-- Info pills -->
+      <div class="mt-6 z-10 flex flex-col items-center gap-2">
+        <div class="text-xs text-stone-400 bg-black/30 px-4 py-1.5 rounded-full border border-stone-800/40">
+          <span id="click-power-txt">⛏️ 1 แร่/คลิก</span>
+        </div>
+        <div id="worker-pill" class="hidden text-xs text-green-400 bg-green-950/40 px-4 py-1.5 rounded-full border border-green-800/40">
+          <span id="worker-rate-txt">👷 0 แร่/วิ</span>
+        </div>
       </div>
 
-      <!-- Energy Bar -->
-      <div class="mt-8 w-64 md:w-80">
-        <div class="flex justify-between items-end mb-1">
-          <span class="text-xs font-bold text-blue-400 uppercase tracking-wider"><i
-              class="fa-solid fa-battery-full"></i> พลังงาน</span>
-          <span id="energy-text" class="text-xs text-gray-400">100 / 100</span>
-        </div>
-        <div class="h-3 w-full bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-          <div id="energy-bar"
-            class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 w-full transition-all duration-100 shadow-[0_0_10px_rgba(56,189,248,0.5)]">
-          </div>
-        </div>
+      <!-- Bag full warning -->
+      <div id="bag-full-warn" class="hidden mt-4 z-10 text-sm text-red-400 bg-red-950/50 border border-red-700/40 px-4 py-2 rounded-xl">
+        🎒 กระเป๋าเต็ม! ขายแร่ก่อน
+      </div>
+
+      <!-- Stats summary -->
+      <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-4 text-xs text-stone-600 z-10">
+        <span>คลิก: <span id="total-clicks">0</span></span>
+        <span>ขุดรวม: <span id="total-mined">0</span></span>
+        <span>รายได้รวม: <span id="total-earned">0</span></span>
       </div>
     </section>
 
-    <!-- Right Panel: Upgrades -->
-    <section
-      class="w-full md:w-1/3 min-w-0 md:min-w-[350px] max-w-none md:max-w-md bg-white/5 border-t md:border-t-0 md:border-l border-white/10 flex flex-col backdrop-blur-sm z-10 md:shadow-[-10px_0_30px_rgba(0,0,0,0.5)] h-[50vh] md:h-auto">
-      <div class="p-4 md:p-6 border-b border-white/10 bg-black/20 sticky top-0 z-20">
-        <h2 class="text-2xl font-bold flex items-center gap-3">
-          <i class="fa-solid fa-arrow-up-right-dots text-purple-400"></i> อัปเกรด
-        </h2>
-        <p class="text-sm text-gray-400 mt-1">ลุงทุนด้วยยอดวิวเพื่อเติบโตช่องของคุณ</p>
+    <!-- Right Panel -->
+    <section class="w-full md:w-[380px] bg-stone-950/80 border-t md:border-t-0 md:border-l border-stone-800/50 flex flex-col">
+
+      <!-- Tabs -->
+      <div class="flex border-b border-stone-800/50 bg-black/30 shrink-0">
+        <button class="tab-btn active flex-1 py-3 text-sm font-bold transition-all flex items-center justify-center gap-1.5" data-tab="bag">
+          <i class="fa-solid fa-briefcase"></i> กระเป๋า
+        </button>
+        <button class="tab-btn flex-1 py-3 text-sm font-bold transition-all flex items-center justify-center gap-1.5" data-tab="upgrades">
+          <i class="fa-solid fa-arrow-trend-up"></i> อัปเกรด
+        </button>
+        <button class="tab-btn flex-1 py-3 text-sm font-bold transition-all flex items-center justify-center gap-1.5" data-tab="depths">
+          <i class="fa-solid fa-layer-group"></i> ระดับชั้น
+        </button>
       </div>
 
-      <div id="upgrades-list" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-        <!-- Upgrades will be injected here via JS -->
+      <!-- Tab Content Area -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar">
+
+        <!-- Bag Tab -->
+        <div id="tab-bag" class="tab-content p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-stone-300 flex items-center gap-2 text-sm">
+              <i class="fa-solid fa-briefcase text-amber-500"></i> แร่ในกระเป๋า
+            </h2>
+            <button id="sell-all-btn" class="bg-green-800 hover:bg-green-700 active:bg-green-900 text-white text-xs font-bold px-4 py-1.5 rounded-lg transition-colors">
+              ขายทั้งหมด 💰
+            </button>
+          </div>
+          <div id="bag-list">
+            <p class="text-center text-stone-600 py-10 text-sm">กระเป๋าว่างเปล่า<br><span class="text-lg mt-1 block">⛏️</span>ขุดแร่กันเถอะ!</p>
+          </div>
+        </div>
+
+        <!-- Upgrades Tab -->
+        <div id="tab-upgrades" class="tab-content hidden p-4">
+          <h2 class="font-bold text-stone-300 flex items-center gap-2 text-sm mb-3">
+            <i class="fa-solid fa-arrow-trend-up text-amber-500"></i> อัปเกรดเหมือง
+          </h2>
+          <div id="upgrades-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Depths Tab -->
+        <div id="tab-depths" class="tab-content hidden p-4">
+          <h2 class="font-bold text-stone-300 flex items-center gap-2 text-sm mb-3">
+            <i class="fa-solid fa-layer-group text-amber-500"></i> ระดับชั้นขุด
+          </h2>
+          <div id="depths-list" class="space-y-3"></div>
+        </div>
+
       </div>
     </section>
   </main>
 
-  <!-- Floating Number Template (Hidden) -->
-  <template id="floating-text-template">
-    <div
-      class="floating-text absolute cursor-default pointer-events-none text-2xl font-bold text-white drop-shadow-[0_0_8px_rgba(168,85,247,0.8)] z-50">
-    </div>
-  </template>
-
-  <!-- Events UI -->
-  <button id="viral-btn"
-    class="hidden absolute z-50 w-24 h-24 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 shadow-[0_0_30px_rgba(255,165,0,0.8)] border-4 border-white flex flex-col items-center justify-center transform hover:scale-110 active:scale-90 transition-transform animate-pulse cursor-pointer">
-    <i class="fa-solid fa-fire text-3xl text-white mb-1"></i>
-    <span class="text-xs font-bold text-white tracking-widest uppercase">ไวรัล!</span>
-  </button>
-
-  <div id="drama-overlay"
-    class="hidden fixed inset-0 z-40 bg-red-900/60 backdrop-blur-sm flex flex-col items-center justify-center transition-opacity duration-300">
-    <div class="absolute inset-0 animate-pulse bg-red-600/20 pointer-events-none"></div>
-    <div
-      class="bg-black/80 border-2 border-red-500 p-8 rounded-3xl text-center max-w-sm shadow-[0_0_50px_rgba(239,68,68,0.5)] relative z-10 w-11/12">
-      <i class="fa-solid fa-triangle-exclamation text-6xl text-red-500 mb-4 animate-bounce"></i>
-      <h2 class="text-3xl font-black text-red-500 mb-2">ดราม่าทัวร์ลง!</h2>
-      <p class="text-gray-300 mb-6">ยอดวิวตก 50% แล้ว! รีบอัดคลิปขอโทษด่วน!</p>
-
-      <div id="drama-progress-container"
-        class="w-full h-4 bg-gray-800 rounded-full mb-4 overflow-hidden border border-gray-600">
-        <div id="drama-progress-bar" class="h-full bg-green-500 w-0 transition-all duration-100"></div>
-      </div>
-
-      <button id="apology-btn"
-        class="w-full py-4 bg-red-600 hover:bg-red-500 active:bg-red-700 rounded-xl text-xl font-bold text-white transition-colors">
-        <i class="fa-solid fa-video"></i> อัดคลิปขอโทษ!
-      </button>
-      <p class="text-xs text-gray-400 mt-4">คลิกรัวๆ เพื่อกู้สถานการณ์! (เหลือ <span id="drama-timer">10</span> วิ)</p>
-    </div>
-  </div>
-
-  <!-- Missions Modal -->
-  <div id="missions-modal"
-    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center transition-opacity">
-    <div class="bg-slate-900 border border-white/10 p-6 md:p-8 rounded-3xl w-11/12 max-w-lg shadow-2xl relative">
-      <button id="close-missions-btn" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
-        <i class="fa-solid fa-xmark text-2xl"></i>
-      </button>
-
-      <h2 class="text-2xl font-bold mb-2 flex items-center gap-3">
-        <i class="fa-solid fa-list-check text-blue-400"></i> ภารกิจรายวัน
-      </h2>
-      <p class="text-sm text-gray-400 mb-6">ทำภารกิจให้สำเร็จเพื่อรับเพชรฟรี!</p>
-
-      <div id="missions-list" class="space-y-4">
-        <!-- Missions injected via JS -->
-      </div>
-
-      <div class="mt-8 pt-6 border-t border-white/10">
-        <h3 class="font-bold text-sky-300 mb-2 flex items-center gap-2"><i class="fa-regular fa-gem"></i> ร้านค้าเพชร
-        </h3>
-        <button id="buy-energy-btn"
-          class="w-full flex items-center justify-between bg-blue-900/40 hover:bg-blue-800/60 border border-blue-500/30 p-3 rounded-xl transition-colors">
-          <span class="font-bold"><i class="fa-solid fa-battery-full text-blue-400"></i> ฟื้นฟูพลังงานเต็ม</span>
-          <span class="bg-black/50 px-3 py-1 rounded-full text-sky-300 font-bold text-sm">10 เพชร</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Achievements Modal -->
-  <div id="achievements-modal"
-    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center transition-opacity">
-    <div
-      class="bg-slate-900 border border-white/10 p-6 md:p-8 rounded-3xl w-11/12 max-w-lg shadow-2xl relative max-h-[80vh] flex flex-col">
-      <button id="close-achievements-btn"
-        class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
-        <i class="fa-solid fa-xmark text-2xl"></i>
-      </button>
-
-      <h2 class="text-2xl font-bold mb-2 flex items-center gap-3">
-        <i class="fa-solid fa-medal text-yellow-500"></i> ความสำเร็จ & ฉายา
-      </h2>
-      <p class="text-sm text-gray-400 mb-6">ปลดล็อกเพื่อรับฉายาและรับบัฟถาวร!</p>
-
-      <div class="mb-4 bg-black/40 p-3 rounded-xl border border-white/5 flex items-center justify-between">
-        <div>
-          <span class="text-xs text-gray-400">ฉายาที่สวมใส่ปัจจุบัน:</span>
-          <div id="current-title-display" class="font-bold text-lg text-yellow-400">ยังไม่มีฉายา</div>
-        </div>
-        <div id="current-title-buff" class="text-sm font-bold text-green-400"></div>
-      </div>
-
-      <div id="achievements-list" class="space-y-3 overflow-y-auto flex-1 custom-scrollbar pr-2">
-        <!-- Achievements injected via JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Gacha Modal -->
-  <div id="gacha-modal"
-    class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center transition-opacity p-4">
-    <div
-      class="bg-slate-900 border border-pink-500/30 p-6 md:p-8 rounded-3xl w-11/12 max-w-lg shadow-[0_0_50px_rgba(236,72,153,0.3)] relative max-h-[90vh] flex flex-col gap-6">
-      <button id="close-gacha-btn"
-        class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors z-10 w-8 h-8 flex justify-center items-center bg-black/50 rounded-full">
-        <i class="fa-solid fa-xmark text-xl"></i>
-      </button>
-
-      <!-- Left Panel: Gacha Banners -->
-      <div class="flex-1 flex flex-col min-w-0">
-        <h2
-          class="text-3xl font-black mb-1 flex items-center gap-3 text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 to-pink-500 tracking-tight">
-          <i class="fa-solid fa-gem text-pink-500"></i> กาชาปองอุปกรณ์
-        </h2>
-        <p class="text-sm text-gray-400 mb-4">ใช้เพชรเพื่อสุ่มหาอุปกรณ์ระดับแรร์ ช่วยคูณยอดวิว!</p>
-
-        <div
-          class="bg-gradient-to-br from-indigo-900/50 to-purple-900/50 rounded-2xl p-5 border border-purple-500/20 mb-4 flex-1 flex flex-col justify-center items-center text-center relative overflow-hidden">
-          <div
-            class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay">
-          </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-pink-900/50 to-transparent"></div>
-
-          <i
-            class="fa-solid fa-box-open text-6xl text-pink-400 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] mb-4 relative z-10 animate-pulse"></i>
-          <h3 class="text-xl font-bold text-white relative z-10">ตู้สุ่ม: อุปกรณ์มือโปร (ตู้ถาวร)</h3>
-          <p class="text-xs text-fuchsia-300 mb-6 relative z-10">โอกาสออก: N 60% | R 30% | SR 9% | <span
-              class="text-yellow-400 font-extrabold drop-shadow-[0_0_5px_rgba(250,204,21,0.8)]">SSR 1%</span></p>
-
-          <div class="flex gap-4 relative z-10 w-full justify-center">
-            <button id="roll-1-btn"
-              class="flex-1 max-w-[150px] bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl border-b-4 border-indigo-900 transition-all hover:-translate-y-1 active:translate-y-0 active:border-b-0">
-              <div class="text-sm shadow-sm">สุ่ม 1 ครั้ง</div>
-              <div class="text-[10px] text-indigo-200 mt-1 flex justify-center items-center gap-1"><i
-                  class="fa-regular fa-gem"></i> 50 เพชร</div>
-            </button>
-            <button id="roll-10-btn"
-              class="flex-1 max-w-[150px] bg-gradient-to-br from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 active:from-pink-600 active:to-rose-700 text-white font-bold py-3 px-4 rounded-xl border-b-4 border-rose-900 transition-all shadow-[0_0_15px_rgba(236,72,153,0.5)] hover:shadow-[0_0_25px_rgba(236,72,153,0.7)] hover:-translate-y-1 active:translate-y-0 active:border-b-0">
-              <div class="text-sm shadow-sm">สุ่ม 10 ครั้ง!</div>
-              <div
-                class="text-[10px] text-rose-200 mt-1 flex justify-center items-center gap-1 line-through opacity-70">
-                500</div>
-              <div class="text-xs text-yellow-300 mt-0.5 flex justify-center items-center gap-1"><i
-                  class="fa-regular fa-gem"></i> 450 เพชร</div>
-            </button>
-          </div>
-        </div>
-
-        <div id="roll-result-area"
-          class="h-24 bg-black/50 rounded-xl border border-white/5 flex items-center justify-center overflow-hidden relative">
-          <span class="text-gray-500 text-sm">ผลลัพธ์การสุ่มจะแสดงที่นี่..</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Inventory Modal -->
-  <div id="inventory-modal"
-    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center transition-opacity">
-    <div
-      class="bg-slate-900 border border-white/10 p-6 md:p-8 rounded-3xl w-11/12 max-w-lg shadow-2xl relative max-h-[80vh] flex flex-col">
-      <button id="close-inventory-btn" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
-        <i class="fa-solid fa-xmark text-2xl"></i>
-      </button>
-
-      <h2 class="text-2xl font-bold mb-2 flex items-center gap-3">
-        <i class="fa-solid fa-briefcase text-teal-400"></i> คลังอุปกรณ์
-      </h2>
-      <p class="text-sm text-gray-400 mb-6">สวมใส่อุปกรณ์เพื่อรับโบนัสยอดวิวแบบทวีคูณ!</p>
-
-      <div id="inventory-list" class="space-y-3 overflow-y-auto flex-1 custom-scrollbar pr-2">
-        <!-- Inventory injected via JS -->
-      </div>
-    </div>
+  <!-- Toast Container -->
+  <div id="toast-wrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 flex flex-col-reverse gap-2 z-50 pointer-events-none items-center">
   </div>
 
   <script src="main.js"></script>

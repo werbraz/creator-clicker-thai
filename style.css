@@ -1,65 +1,167 @@
-/* src/index.css equivalents in style.css */
+/* ===== MINING CLICKER STYLES ===== */
 
-.neon-text-glow {
-    text-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+/* Stat cards */
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.75rem;
+    border-width: 1px;
+    min-width: 72px;
 }
 
-/* Custom Scrollbar for the upgrades panel */
-.custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
+.stat-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.2);
+.stat-value {
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(168, 85, 247, 0.3);
-    border-radius: 10px;
+/* Tab navigation */
+.tab-btn {
+    color: #78716c;
+    border-bottom: 2px solid transparent;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(168, 85, 247, 0.6);
+.tab-btn.active {
+    color: #fbbf24;
+    border-bottom-color: #d97706;
+    background: rgba(217, 119, 6, 0.08);
 }
 
-/* Floating animation for clicks */
-@keyframes floatUp {
-    0% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(-80px) scale(1.5);
-    }
+.tab-btn:hover:not(.active) {
+    color: #d6d3d1;
+    background: rgba(255, 255, 255, 0.04);
 }
 
-.floating-text {
-    animation: floatUp 1s ease-out forwards;
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar { width: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.3); border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(217, 119, 6, 0.6); }
+
+/* Mine button click animation */
+@keyframes mineHit {
+    0%   { transform: scale(1) rotate(0deg); }
+    20%  { transform: scale(0.91) rotate(-5deg); }
+    55%  { transform: scale(1.06) rotate(3deg); }
+    80%  { transform: scale(0.97) rotate(-1deg); }
+    100% { transform: scale(1) rotate(0deg); }
 }
 
-/* A pulse animation for the active state of upgrades */
-@keyframes pulseGlow {
-
-    0%,
-    100% {
-        box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
-    }
-
-    50% {
-        box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
-    }
+.mine-clicking {
+    animation: mineHit 0.22s ease-out;
 }
 
-.upgrade-card.affordable:hover {
-    animation: pulseGlow 1.5s infinite;
+/* Floating ore text */
+@keyframes floatOre {
+    0%   { opacity: 1; transform: translateY(0) scale(1); }
+    25%  { opacity: 1; transform: translateY(-25px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-90px) scale(0.8); }
 }
 
+.floating-ore {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 800;
+    font-size: 0.95rem;
+    z-index: 200;
+    animation: floatOre 1s ease-out forwards;
+    white-space: nowrap;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* Upgrade card */
 .upgrade-card {
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
+    border: 1px solid rgba(68, 64, 60, 0.5);
 }
 
-.upgrade-card:active.affordable {
-    transform: scale(0.98);
+.upgrade-card.can-afford {
+    border-color: rgba(217, 119, 6, 0.4) !important;
+}
+
+.upgrade-card.can-afford:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 15px rgba(217, 119, 6, 0.15);
+}
+
+.upgrade-card.maxed {
+    opacity: 0.55;
+}
+
+/* Ore rarity colors */
+.rarity-common    { color: #9ca3af; }
+.rarity-uncommon  { color: #94a3b8; }
+.rarity-rare      { color: #60a5fa; }
+.rarity-epic      { color: #fbbf24; }
+.rarity-legendary { color: #22d3ee; }
+.rarity-mythic    { color: #4ade80; }
+.rarity-divine    { color: #c084fc; }
+
+/* Depth card */
+.depth-card {
+    transition: all 0.2s ease;
+    border-width: 1px;
+}
+
+.depth-card.is-active {
+    border-color: rgba(217, 119, 6, 0.5) !important;
+    box-shadow: 0 0 15px rgba(217, 119, 6, 0.08);
+}
+
+.depth-card.is-unlocked:hover {
+    border-color: rgba(120, 113, 108, 0.6) !important;
+    cursor: pointer;
+}
+
+/* Toast */
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastOut {
+    from { opacity: 1; }
+    to   { opacity: 0; transform: translateY(-8px) scale(0.95); }
+}
+
+.toast {
+    animation: toastIn 0.25s ease-out;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-width: 1px;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.toast.out {
+    animation: toastOut 0.25s ease-in forwards;
+}
+
+/* Bag full pulse */
+@keyframes pulseBag {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.6; }
+}
+#bag-full-warn {
+    animation: pulseBag 1.5s ease-in-out infinite;
+}
+
+/* Sell button hover */
+.sell-btn {
+    transition: background-color 0.1s ease, transform 0.1s ease;
+}
+.sell-btn:active {
+    transform: scale(0.95);
 }

@@ -1,1140 +1,606 @@
+// ===== GAME DATA =====
+
+const ORES = {
+  stone:    { name: 'หิน',            emoji: '🪨', value: 1,     rarity: 'common',    color: '#9ca3af' },
+  coal:     { name: 'ถ่านหิน',        emoji: '🔳', value: 8,     rarity: 'uncommon',  color: '#94a3b8' },
+  iron:     { name: 'แร่เหล็ก',       emoji: '⚙️',  value: 30,    rarity: 'rare',      color: '#60a5fa' },
+  gold_ore: { name: 'แร่ทอง',         emoji: '✨',  value: 120,   rarity: 'epic',      color: '#fbbf24' },
+  diamond:  { name: 'เพชร',           emoji: '💎', value: 500,   rarity: 'legendary', color: '#22d3ee' },
+  emerald:  { name: 'มรกต',           emoji: '💚', value: 1200,  rarity: 'mythic',    color: '#4ade80' },
+  crystal:  { name: 'คริสตัลมิสติก',  emoji: '🔮', value: 6000,  rarity: 'divine',    color: '#c084fc' },
+};
+
+const DEPTHS = [
+  {
+    level: 1, name: 'ผิวดิน', emoji: '🌱', glowColor: '#10b981',
+    unlockCost: 0,
+    description: 'พื้นที่ขุดเริ่มต้น มีหินและถ่านหิน',
+    ores: [
+      { id: 'stone', weight: 75 },
+      { id: 'coal',  weight: 25 },
+    ],
+  },
+  {
+    level: 2, name: 'ถ้ำตื้น', emoji: '🕳️', glowColor: '#0ea5e9',
+    unlockCost: 500,
+    description: 'ลึกลงไปอีกนิด มีแร่เหล็กให้ขุดแล้ว!',
+    ores: [
+      { id: 'stone',    weight: 35 },
+      { id: 'coal',     weight: 40 },
+      { id: 'iron',     weight: 25 },
+    ],
+  },
+  {
+    level: 3, name: 'เหมืองลึก', emoji: '⛏️', glowColor: '#f59e0b',
+    unlockCost: 5000,
+    description: 'ลึกพอจะขุดแร่ทองได้แล้ว!',
+    ores: [
+      { id: 'coal',     weight: 25 },
+      { id: 'iron',     weight: 40 },
+      { id: 'gold_ore', weight: 35 },
+    ],
+  },
+  {
+    level: 4, name: 'ถ้ำโบราณ', emoji: '🏛️', glowColor: '#a855f7',
+    unlockCost: 60000,
+    description: 'ถ้ำลึกที่ซ่อนเพชรและมรกตหายาก!',
+    ores: [
+      { id: 'iron',     weight: 20 },
+      { id: 'gold_ore', weight: 35 },
+      { id: 'diamond',  weight: 35 },
+      { id: 'emerald',  weight: 10 },
+    ],
+  },
+  {
+    level: 5, name: 'ใจกลางโลก', emoji: '🌋', glowColor: '#ef4444',
+    unlockCost: 600000,
+    description: 'แหล่งคริสตัลมิสติกชั้นสูง มีทุกอย่าง!',
+    ores: [
+      { id: 'gold_ore', weight: 15 },
+      { id: 'diamond',  weight: 30 },
+      { id: 'emerald',  weight: 35 },
+      { id: 'crystal',  weight: 20 },
+    ],
+  },
+];
+
+// All upgrade levels are 0-indexed in the array.
+// state.pickaxeLevel = 0 means levels[0] is current, levels[1] is next.
+const UPGRADES = {
+  pickaxe: {
+    name: 'จอบขุดแร่', emoji: '⛏️',
+    description: 'เพิ่มจำนวนแร่ต่อคลิก',
+    levels: [
+      { name: 'จอบไม้',     cost: 0,       oresPerClick: 1  },
+      { name: 'จอบหิน',     cost: 100,     oresPerClick: 2  },
+      { name: 'จอบเหล็ก',   cost: 500,     oresPerClick: 3  },
+      { name: 'จอบทอง',     cost: 2500,    oresPerClick: 5  },
+      { name: 'จอบเพชร',    cost: 10000,   oresPerClick: 8  },
+      { name: 'จอบมรกต',    cost: 45000,   oresPerClick: 13 },
+      { name: 'จอบมิสติก',  cost: 180000,  oresPerClick: 22 },
+    ],
+  },
+  bag: {
+    name: 'กระเป๋าขุดแร่', emoji: '🎒',
+    description: 'เพิ่มจำนวนแร่ที่พกได้',
+    levels: [
+      { name: 'กระเป๋าเล็ก',  cost: 0,      capacity: 20  },
+      { name: 'กระเป๋ากลาง',  cost: 200,    capacity: 40  },
+      { name: 'กระเป๋าใหญ่',  cost: 1000,   capacity: 80  },
+      { name: 'กระเป๋ายักษ์', cost: 6000,   capacity: 160 },
+      { name: 'คลังสินค้า',   cost: 30000,  capacity: 350 },
+    ],
+  },
+  worker: {
+    name: 'คนงานเหมือง', emoji: '👷',
+    description: 'ขุดแร่อัตโนมัติทุกวินาที',
+    levels: [
+      { name: 'ไม่มีคนงาน', cost: 0,       oresPerSec: 0   },
+      { name: '1 คนงาน',    cost: 600,     oresPerSec: 0.5 },
+      { name: '3 คนงาน',    cost: 2500,    oresPerSec: 1.5 },
+      { name: '5 คนงาน',    cost: 10000,   oresPerSec: 3   },
+      { name: '10 คนงาน',   cost: 40000,   oresPerSec: 6   },
+      { name: '20 คนงาน',   cost: 160000,  oresPerSec: 13  },
+    ],
+  },
+  smelter: {
+    name: 'โรงหลอมแร่', emoji: '🏭',
+    description: 'เพิ่มราคาขายแร่ทุกชนิด',
+    levels: [
+      { name: 'ไม่มีโรงหลอม',      cost: 0,      multiplier: 1   },
+      { name: 'เตาหลอมพื้นฐาน',    cost: 350,    multiplier: 1.5 },
+      { name: 'โรงหลอมเหล็กกล้า',  cost: 1800,   multiplier: 2   },
+      { name: 'โรงหลอมทองคำ',      cost: 9000,   multiplier: 3   },
+      { name: 'โรงหลอมพลังงาน',    cost: 60000,  multiplier: 5   },
+    ],
+  },
+};
+
+// ===== GAME STATE =====
+
 let state = {
-    views: 0,
-    totalViews: 0,
-    subscribers: 0,
-    viewsPerClick: 1,
-    viewsPerSecond: 0,
-    diamonds: 0,
-    energy: 100,
-    maxEnergy: 100,
-    energyRegen: 5,
-    tierMultiplier: 1,
-    tierName: 'เริ่มทำช่อง',
-    viralActive: false,
-    dramaActive: false,
-    autoClickPaused: false,
-    totalClicks: 0,
-    equippedTitle: null,
-    achievements: [],
-    inventory: [],
-    equippedGear: {
-        mic: null,
-        camera: null,
-        backdrop: null
-    },
-    missions: [],
-    offlineCapHours: 2,
-    lastSaved: Date.now()
+  gold: 0,
+  totalGoldEarned: 0,
+  totalOresMined: 0,
+  totalOresSold: 0,
+  totalClicks: 0,
+  currentDepth: 1,
+  unlockedDepths: [1],
+  bag: { stone: 0, coal: 0, iron: 0, gold_ore: 0, diamond: 0, emerald: 0, crystal: 0 },
+  pickaxeLevel: 0,
+  bagLevel: 0,
+  workerLevel: 0,
+  smelterLevel: 0,
+  activeTab: 'bag',
+  workerAccum: 0,
 };
 
-// Event State Tracker
-let activeModifiers = {
-    viralMultiplier: 1,
-    dramaMultiplier: 1
-};
+// ===== DERIVED VALUES =====
 
-// Prestige Tiers
-const tiers = [
-    { name: 'เริ่มทำช่อง', req: 0, mult: 1 },
-    { name: 'ป้ายทองแดง', req: 100000, mult: 2, icon: 'text-orange-400' },
-    { name: 'ป้ายเงิน', req: 1000000, mult: 5, icon: 'text-gray-300' },
-    { name: 'ป้ายทอง', req: 10000000, mult: 10, icon: 'text-yellow-400' },
-    { name: 'ป้ายเพชร', req: 100000000, mult: 25, icon: 'text-cyan-400' }
-];
+function bagTotal()         { return Object.values(state.bag).reduce((s, v) => s + v, 0); }
+function bagCapacity()      { return UPGRADES.bag.levels[state.bagLevel].capacity; }
+function oresPerClick()     { return UPGRADES.pickaxe.levels[state.pickaxeLevel].oresPerClick; }
+function smelterMult()      { return UPGRADES.smelter.levels[state.smelterLevel].multiplier; }
+function workerOresPerSec() { return UPGRADES.worker.levels[state.workerLevel].oresPerSec; }
+function currentDepthData() { return DEPTHS.find(d => d.level === state.currentDepth); }
 
-// Upgrades Configuration
-const upgradeTypes = {
-    CLICK: 'click',
-    IDLE: 'idle',
-    AUTO_CLICK: 'auto_click',
-    MAX_ENERGY: 'max_energy',
-    ENERGY_REGEN: 'energy_regen',
-    MANAGER: 'manager'
-};
+// ===== UTILITIES =====
 
-const upgrades = [
-    {
-        id: 'power_bank',
-        name: 'พาวเวอร์แบงค์',
-        description: '+50 พลังงานสูงสุด',
-        type: upgradeTypes.MAX_ENERGY,
-        baseCost: 500,
-        costMultiplier: 1.5,
-        power: 50,
-        icon: 'fa-battery-full',
-        level: 0
-    },
-    {
-        id: 'coffee',
-        name: 'กาแฟคั่วบด',
-        description: '+2 ฟื้นฟูพลังงาน/วินาที',
-        type: upgradeTypes.ENERGY_REGEN,
-        baseCost: 1000,
-        costMultiplier: 1.5,
-        power: 2,
-        icon: 'fa-mug-hot',
-        level: 0
-    },
-    {
-        id: 'auto_clicker',
-        name: 'ออโต้คลิก',
-        description: 'กดคลิกอัตโนมัติ 1 ครั้ง / วินาที',
-        type: upgradeTypes.AUTO_CLICK,
-        baseCost: 100,
-        costMultiplier: 1.5,
-        power: 1, // Clicks per second
-        icon: 'fa-robot',
-        level: 0
-    },
-    {
-        id: 'better_camera',
-        name: 'กล้องดีขึ้น',
-        description: '+1 วิว ต่อคลิก',
-        type: upgradeTypes.CLICK,
-        baseCost: 15,
-        costMultiplier: 1.5,
-        power: 1,
-        icon: 'fa-video',
-        level: 0
-    },
-    {
-        id: 'hire_editor',
-        name: 'จ้างคนตัดต่อ',
-        description: '+2 วิว / วินาที',
-        type: upgradeTypes.IDLE,
-        baseCost: 50,
-        costMultiplier: 1.4,
-        power: 2,
-        icon: 'fa-scissors',
-        level: 0
-    },
-    {
-        id: 'ring_light',
-        name: 'ไฟวงแหวน (Ring Light)',
-        description: '+5 วิว ต่อคลิก',
-        type: upgradeTypes.CLICK,
-        baseCost: 200,
-        costMultiplier: 1.6,
-        power: 5,
-        icon: 'fa-sun',
-        level: 0
-    },
-    {
-        id: 'collab',
-        name: 'คอลแลปกับครีเอเตอร์',
-        description: '+15 วิว / วินาที',
-        type: upgradeTypes.IDLE,
-        baseCost: 1000,
-        costMultiplier: 1.3,
-        power: 15,
-        icon: 'fa-handshake',
-        level: 0
-    },
-    {
-        id: 'studio',
-        name: 'จัดสตูใหม่',
-        description: '+50 วิว / วินาที',
-        type: upgradeTypes.IDLE,
-        baseCost: 5000,
-        costMultiplier: 1.4,
-        power: 50,
-        icon: 'fa-microphone',
-        level: 0
-    },
-    {
-        id: 'manager_silver',
-        name: 'จ้างผู้จัดการส่วนตัว',
-        description: 'เพิ่มขีดจำกัดสะสมยอดวิวออฟไลน์เป็น 10 ชั่วโมง',
-        type: upgradeTypes.MANAGER,
-        baseCost: 20000,
-        costMultiplier: 1.5,
-        power: 8, // +8 hours
-        icon: 'fa-user-tie',
-        level: 0
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+  return n.toLocaleString();
+}
+
+function weightedPick(items) {
+  const total = items.reduce((s, x) => s + x.weight, 0);
+  let r = Math.random() * total;
+  for (const item of items) {
+    r -= item.weight;
+    if (r <= 0) return item.id;
+  }
+  return items[items.length - 1].id;
+}
+
+function showToast(msg, type) {
+  const wrap = document.getElementById('toast-wrap');
+  const toast = document.createElement('div');
+  const styles = {
+    info:    'bg-slate-900/90 border-slate-600/50 text-white',
+    success: 'bg-green-900/90 border-green-600/50 text-green-200',
+    error:   'bg-red-900/90 border-red-600/50 text-red-300',
+    gold:    'bg-amber-900/90 border-amber-600/50 text-amber-200',
+    upgrade: 'bg-indigo-900/90 border-indigo-600/50 text-indigo-200',
+  };
+  toast.className = 'toast ' + (styles[type] || styles.info);
+  toast.textContent = msg;
+  wrap.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('out');
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+function showFloatingOre(oreId, cx, cy) {
+  const ore = ORES[oreId];
+  const el = document.createElement('div');
+  el.className = 'floating-ore';
+  el.textContent = '+' + ore.emoji + ' ' + ore.name;
+  el.style.color = ore.color;
+  el.style.left = (cx + (Math.random() - 0.5) * 80 - 30) + 'px';
+  el.style.top  = (cy + (Math.random() - 0.5) * 30 - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1050);
+}
+
+// ===== CORE ACTIONS =====
+
+function doMine(isAuto, event) {
+  const cap   = bagCapacity();
+  const total = bagTotal();
+
+  if (total >= cap) {
+    if (!isAuto) {
+      document.getElementById('bag-full-warn').classList.remove('hidden');
+      showToast('🎒 กระเป๋าเต็ม! ขายแร่ก่อน', 'error');
     }
-];
+    return;
+  }
 
-// Gacha Equipment Pool
-const gachaPool = [
-    // Mics
-    { id: 'mic_n', name: 'ไมค์มือสอง', type: 'mic', rarity: 'N', buffType: 'click', buffValue: 1.05, desc: '+5% วิว/คลิก' },
-    { id: 'mic_r', name: 'ไมค์ตั้งโต๊ะ RGB', type: 'mic', rarity: 'R', buffType: 'click', buffValue: 1.15, desc: '+15% วิว/คลิก' },
-    { id: 'mic_sr', name: 'ไมค์คอนเดนเซอร์โปร', type: 'mic', rarity: 'SR', buffType: 'click', buffValue: 1.5, desc: '+50% วิว/คลิก' },
-    { id: 'mic_ssr', name: 'ไมค์ทองคำฝังเพชร', type: 'mic', rarity: 'SSR', buffType: 'click', buffValue: 3, desc: '+200% วิว/คลิก' },
+  const depth  = currentDepthData();
+  const count  = isAuto ? 1 : oresPerClick();
+  const actual = Math.min(count, cap - total);
 
-    // Cameras
-    { id: 'cam_n', name: 'กล้องมือถือเก่า', type: 'camera', rarity: 'N', buffType: 'idle', buffValue: 1.05, desc: '+5% วิว/วินาที' },
-    { id: 'cam_r', name: 'เว็บแคม 1080p', type: 'camera', rarity: 'R', buffType: 'idle', buffValue: 1.15, desc: '+15% วิว/วินาที' },
-    { id: 'cam_sr', name: 'กล้อง Mirrorless 4K', type: 'camera', rarity: 'SR', buffType: 'idle', buffValue: 1.5, desc: '+50% วิว/วินาที' },
-    { id: 'cam_ssr', name: 'กล้องถ่ายหนังสเปรดท็อป', type: 'camera', rarity: 'SSR', buffType: 'idle', buffValue: 3, desc: '+200% วิว/วินาที' },
+  const mined = {};
+  for (let i = 0; i < actual; i++) {
+    const id = weightedPick(depth.ores);
+    mined[id] = (mined[id] || 0) + 1;
+    state.bag[id]++;
+    state.totalOresMined++;
+  }
 
-    // Backdrops
-    { id: 'bg_n', name: 'ฉากฝาบ้าน', type: 'backdrop', rarity: 'N', buffType: 'global', buffValue: 1.01, desc: '+1% ทุกยอดวิว' },
-    { id: 'bg_r', name: 'ฉากกระดาษสี', type: 'backdrop', rarity: 'R', buffType: 'global', buffValue: 1.05, desc: '+5% ทุกยอดวิว' },
-    { id: 'bg_sr', name: 'ห้องไฟสลัว RGB', type: 'backdrop', rarity: 'SR', buffType: 'global', buffValue: 1.2, desc: '+20% ทุกยอดวิว' },
-    { id: 'bg_ssr', name: 'สตูฯ หรูวิวตึกระฟ้า', type: 'backdrop', rarity: 'SSR', buffType: 'global', buffValue: 2, desc: '+100% ทุกยอดวิว' }
-];
+  if (!isAuto) {
+    state.totalClicks++;
 
-const rarityColors = {
-    'N': 'text-gray-400',
-    'R': 'text-blue-400',
-    'SR': 'text-fuchsia-400',
-    'SSR': 'text-yellow-400 font-extrabold drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]'
-};
+    const inner = document.getElementById('mine-inner');
+    inner.classList.remove('mine-clicking');
+    void inner.offsetWidth;
+    inner.classList.add('mine-clicking');
 
-const rarityBorders = {
-    'N': 'border-gray-600 bg-gray-900/50',
-    'R': 'border-blue-500 bg-blue-900/30',
-    'SR': 'border-fuchsia-500 bg-fuchsia-900/30 shadow-[0_0_10px_rgba(217,70,239,0.3)]',
-    'SSR': 'border-yellow-400 bg-yellow-900/40 shadow-[0_0_20px_rgba(250,204,21,0.5)]'
-};
+    if (event) {
+      const rect = document.getElementById('mine-btn').getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top  + rect.height / 2;
+      let delay = 0;
+      for (const [id, cnt] of Object.entries(mined)) {
+        for (let i = 0; i < Math.min(cnt, 3); i++) {
+          setTimeout(() => showFloatingOre(id, cx, cy), delay);
+          delay += 60;
+        }
+      }
+    }
+  }
 
-// Achievements Configuration
-const allAchievements = [
-    { id: 'first_click', name: 'ก้าวแรก', desc: 'คลิกครบ 100 ครั้ง', type: 'clicks', target: 100, title: 'มือใหม่หัดคลิก', buffType: 'click', buffValue: 1.1, buffText: '+10% ยอดวิวต่อคลิก' },
-    { id: 'million_views', name: 'ล้านแตก!', desc: 'สะสมยอดวิวครบ 1,000,000', type: 'total_views', target: 1000000, title: 'ดาวรุ่งพุ่งแรง', buffType: 'idle', buffValue: 1.2, buffText: '+20% ยอดวิวพื้นฐาน/วิ' },
-    { id: 'sub_1k', name: 'ชุมชนคนดู', desc: 'ผู้ติดตามครบ 1,000 คน', type: 'subs', target: 1000, title: 'ขวัญใจคนดู', buffType: 'global', buffValue: 1.05, buffText: '+5% คูญวิวทั้งหมด' },
-    { id: 'max_energy', name: 'คนบ้าพลัง', desc: 'มีพลังงานสูงสุดระดับ 300+', type: 'max_energy', target: 300, title: 'เครื่องจักรสังหาร', buffType: 'click', buffValue: 1.5, buffText: '+50% ยอดวิวต่อคลิก' }
-];
-
-let activeTitleBuffs = {
-    click: 1,
-    idle: 1,
-    global: 1
-};
-
-// DOM Elements
-const els = {
-    totalViews: document.getElementById('total-views'),
-    viewsPerSec: document.getElementById('views-per-sec'),
-    totalSubs: document.getElementById('total-subs'),
-    clickPower: document.getElementById('click-power'),
-    mainBtn: document.getElementById('main-click-btn'),
-    clickerArea: document.getElementById('clicker-area'),
-    upgradesList: document.getElementById('upgrades-list'),
-    template: document.getElementById('floating-text-template'),
-    energyBar: document.getElementById('energy-bar'),
-    energyText: document.getElementById('energy-text'),
-    diamondCount: document.getElementById('diamond-count'),
-    tierName: document.getElementById('tier-name'),
-
-    // Events UI
-    viralBtn: document.getElementById('viral-btn'),
-    dramaOverlay: document.getElementById('drama-overlay'),
-    dramaProgressBar: document.getElementById('drama-progress-bar'),
-    apologyBtn: document.getElementById('apology-btn'),
-    dramaTimer: document.getElementById('drama-timer'),
-
-    // Missions UI
-    openMissionsBtn: document.getElementById('open-missions-btn'),
-    closeMissionsBtn: document.getElementById('close-missions-btn'),
-    missionsModal: document.getElementById('missions-modal'),
-    missionsList: document.getElementById('missions-list'),
-    buyEnergyBtn: document.getElementById('buy-energy-btn'),
-
-    // Toggles
-    toggleAutoClickBtn: document.getElementById('toggle-autoclick-btn'),
-    autoClickIcon: document.getElementById('autoclick-icon'),
-    autoClickStatus: document.getElementById('autoclick-status'),
-
-    // Achievements UI
-    openAchievementsBtn: document.getElementById('open-achievements-btn'),
-    closeAchievementsBtn: document.getElementById('close-achievements-btn'),
-    achievementsModal: document.getElementById('achievements-modal'),
-    achievementsList: document.getElementById('achievements-list'),
-    currentTitleDisplay: document.getElementById('current-title-display'),
-    currentTitleBuff: document.getElementById('current-title-buff'),
-
-    // Gacha UI
-    openGachaBtn: document.getElementById('open-gacha-btn'),
-    closeGachaBtn: document.getElementById('close-gacha-btn'),
-    gachaModal: document.getElementById('gacha-modal'),
-    roll1Btn: document.getElementById('roll-1-btn'),
-    roll10Btn: document.getElementById('roll-10-btn'),
-    rollResultArea: document.getElementById('roll-result-area'),
-
-    // Inventory UI
-    openInventoryBtn: document.getElementById('open-inventory-btn'),
-    closeInventoryBtn: document.getElementById('close-inventory-btn'),
-    inventoryModal: document.getElementById('inventory-modal'),
-    inventoryList: document.getElementById('inventory-list'),
-
-    // Mobile Menu
-    mobileMenuBtn: document.getElementById('mobile-menu-btn'),
-    featureButtonsContainer: document.getElementById('feature-buttons-container')
-};
-
-// Config
-const ENERGY_DRAIN_PER_CLICK = 2;
-
-// Utility
-function formatNumber(num) {
-    if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-    return Math.floor(num).toLocaleString();
+  updateUI();
 }
 
-function calculateSubscribers(totalViews) {
-    // 1 sub for every 50 total views, growing slightly harder
-    return Math.floor(Math.pow(totalViews, 0.8) / 5);
+function sellOre(oreId) {
+  const count = state.bag[oreId];
+  if (!count) return;
+  const ore    = ORES[oreId];
+  const earned = Math.floor(ore.value * smelterMult() * count);
+  state.gold            += earned;
+  state.totalGoldEarned += earned;
+  state.totalOresSold   += count;
+  state.bag[oreId] = 0;
+  showToast('💰 ขาย ' + ore.emoji + '\u00d7' + count + ' ได้ ' + fmt(earned) + ' ทอง', 'gold');
+  saveGame();
+  updateUI();
 }
 
-// Save & Load
+function sellAll() {
+  if (bagTotal() === 0) { showToast('กระเป๋าว่างเปล่า!', 'error'); return; }
+  const mult = smelterMult();
+  let earned = 0, sold = 0;
+  for (const [id, cnt] of Object.entries(state.bag)) {
+    if (cnt > 0) {
+      earned += Math.floor(ORES[id].value * mult * cnt);
+      sold   += cnt;
+      state.bag[id] = 0;
+    }
+  }
+  state.gold            += earned;
+  state.totalGoldEarned += earned;
+  state.totalOresSold   += sold;
+  showToast('💰 ขายแร่ ' + sold + ' ก้อน ได้ ' + fmt(earned) + ' ทอง!', 'gold');
+  saveGame();
+  updateUI();
+}
+
+function buyUpgrade(upgradeId) {
+  const data     = UPGRADES[upgradeId];
+  const stateKey = upgradeId + 'Level';
+  const cur      = state[stateKey];
+  const next     = data.levels[cur + 1];
+  if (!next) return;
+  if (state.gold < next.cost) {
+    showToast('❌ ทองคำไม่พอ! ต้องการ ' + fmt(next.cost), 'error');
+    return;
+  }
+  state.gold -= next.cost;
+  state[stateKey]++;
+  showToast('✅ อัปเกรด ' + data.emoji + ' ' + data.name + ' → ' + next.name + '!', 'upgrade');
+  saveGame();
+  updateUI();
+  renderUpgradesTab();
+}
+
+function unlockDepth(level) {
+  const depth = DEPTHS.find(d => d.level === level);
+  if (!depth || state.unlockedDepths.includes(level)) return;
+  if (state.gold < depth.unlockCost) {
+    showToast('❌ ทองคำไม่พอ! ต้องการ ' + fmt(depth.unlockCost), 'error');
+    return;
+  }
+  state.gold -= depth.unlockCost;
+  state.unlockedDepths.push(level);
+  state.currentDepth = level;
+  showToast('🎉 ปลดล็อก ' + depth.emoji + ' ' + depth.name + '!', 'success');
+  saveGame();
+  updateUI();
+  renderDepthsTab();
+}
+
+function switchDepth(level) {
+  if (!state.unlockedDepths.includes(level)) return;
+  state.currentDepth = level;
+  updateMineArea();
+  renderDepthsTab();
+  showToast('⛏️ ย้ายไปขุด ' + currentDepthData().name, 'info');
+}
+
+// ===== UI RENDERING =====
+
+function updateUI() {
+  document.getElementById('stat-gold').textContent  = '💰 ' + fmt(state.gold);
+  const d = currentDepthData();
+  document.getElementById('stat-depth').textContent = d.emoji + ' ชั้น ' + state.currentDepth;
+  document.getElementById('stat-bag').textContent   = '🎒 ' + bagTotal() + '/' + bagCapacity();
+
+  const wps   = workerOresPerSec();
+  const wWrap = document.getElementById('stat-worker-wrap');
+  if (wps > 0) {
+    wWrap.classList.remove('hidden');
+    document.getElementById('stat-worker').textContent = '👷 ' + wps + '/วิ';
+  } else {
+    wWrap.classList.add('hidden');
+  }
+
+  updateMineArea();
+
+  document.getElementById('total-clicks').textContent = fmt(state.totalClicks);
+  document.getElementById('total-mined').textContent  = fmt(state.totalOresMined);
+  document.getElementById('total-earned').textContent = fmt(state.totalGoldEarned);
+
+  document.getElementById('bag-full-warn').classList.toggle('hidden', bagTotal() < bagCapacity());
+
+  if (state.activeTab === 'bag')      renderBagTab();
+  else if (state.activeTab === 'upgrades') renderUpgradesTab();
+  else if (state.activeTab === 'depths')   renderDepthsTab();
+}
+
+function updateMineArea() {
+  const d = currentDepthData();
+  document.getElementById('depth-emoji').textContent    = d.emoji;
+  document.getElementById('depth-name').textContent     = d.name;
+  document.getElementById('depth-desc').textContent     = d.description;
+  document.getElementById('mine-btn-emoji').textContent = d.emoji;
+  document.getElementById('atmo-glow').style.backgroundColor  = d.glowColor;
+  document.getElementById('mine-ring').style.backgroundColor  = d.glowColor;
+  document.getElementById('click-power-txt').textContent = '⛏️ ' + oresPerClick() + ' แร่/คลิก';
+
+  const wps  = workerOresPerSec();
+  const pill = document.getElementById('worker-pill');
+  if (wps > 0) {
+    pill.classList.remove('hidden');
+    document.getElementById('worker-rate-txt').textContent = '👷 ' + wps + ' แร่/วิ';
+  } else {
+    pill.classList.add('hidden');
+  }
+}
+
+function renderBagTab() {
+  const list    = document.getElementById('bag-list');
+  const mult    = smelterMult();
+  const entries = Object.entries(state.bag).filter(function(e) { return e[1] > 0; });
+
+  if (entries.length === 0) {
+    list.innerHTML = '<p class="text-center text-stone-600 py-10 text-sm">กระเป๋าว่างเปล่า<br><span class="text-lg mt-1 block">⛏️</span>ขุดแร่กันเถอะ!</p>';
+    return;
+  }
+
+  list.innerHTML = entries.map(function(entry) {
+    const id  = entry[0];
+    const cnt = entry[1];
+    const ore      = ORES[id];
+    const unitVal  = Math.floor(ore.value * mult);
+    const totalVal = unitVal * cnt;
+    return '<div class="flex items-center justify-between bg-stone-900/60 rounded-xl p-3 border border-stone-800/50 hover:border-stone-700/50 transition-colors">' +
+      '<div class="flex items-center gap-2 flex-1 min-w-0">' +
+        '<span class="text-2xl shrink-0">' + ore.emoji + '</span>' +
+        '<div class="min-w-0">' +
+          '<div class="font-bold rarity-' + ore.rarity + ' text-sm truncate">' + ore.name + '</div>' +
+          '<div class="text-xs text-stone-500">\u00d7' + cnt + ' | ' + fmt(unitVal) + '/ก้อน</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flex items-center gap-2 shrink-0">' +
+        '<div class="text-right mr-1">' +
+          '<div class="text-[10px] text-stone-600">รวม</div>' +
+          '<div class="text-sm font-bold text-amber-400">' + fmt(totalVal) + '</div>' +
+        '</div>' +
+        '<button onclick="sellOre(\'' + id + '\')" class="sell-btn bg-green-800 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">ขาย</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderUpgradesTab() {
+  const list = document.getElementById('upgrades-list');
+  list.innerHTML = Object.keys(UPGRADES).map(function(id) {
+    const data     = UPGRADES[id];
+    const cur      = state[id + 'Level'];
+    const curData  = data.levels[cur];
+    const nextData = data.levels[cur + 1];
+    const isMaxed  = !nextData;
+    const canAfford = !isMaxed && state.gold >= nextData.cost;
+
+    let bonusTxt = '';
+    if (id === 'pickaxe') bonusTxt = curData.oresPerClick + ' แร่/คลิก' + (nextData ? ' → ' + nextData.oresPerClick : '');
+    if (id === 'bag')     bonusTxt = curData.capacity + ' ก้อน' + (nextData ? ' → ' + nextData.capacity : '');
+    if (id === 'worker')  bonusTxt = curData.oresPerSec + ' แร่/วิ' + (nextData ? ' → ' + nextData.oresPerSec : '');
+    if (id === 'smelter') bonusTxt = '\u00d7' + curData.multiplier + ' ราคาขาย' + (nextData ? ' → \u00d7' + nextData.multiplier : '');
+
+    const btnHtml = isMaxed
+      ? '<span class="shrink-0 text-xs font-bold text-emerald-400 bg-emerald-900/40 border border-emerald-700/30 px-2 py-1 rounded-lg whitespace-nowrap">ระดับสูงสุด</span>'
+      : '<button onclick="buyUpgrade(\'' + id + '\')" class="shrink-0 ' + (canAfford ? 'bg-amber-700 hover:bg-amber-600 text-amber-100' : 'bg-stone-800 text-stone-600 cursor-not-allowed') + ' text-xs font-bold px-3 py-2 rounded-lg transition-colors flex flex-col items-center gap-0.5 min-w-[72px]">' +
+          '<span class="whitespace-nowrap">' + nextData.name + '</span>' +
+          '<span class="text-[10px] whitespace-nowrap">💰 ' + fmt(nextData.cost) + '</span>' +
+        '</button>';
+
+    return '<div class="upgrade-card rounded-xl p-4 bg-stone-900/70 ' + (isMaxed ? 'maxed' : '') + ' ' + (canAfford ? 'can-afford' : '') + '">' +
+      '<div class="flex items-start justify-between gap-3">' +
+        '<div class="flex items-center gap-3 flex-1 min-w-0">' +
+          '<span class="text-3xl shrink-0">' + data.emoji + '</span>' +
+          '<div class="min-w-0">' +
+            '<div class="font-bold text-stone-200 text-sm">' + data.name + '</div>' +
+            '<div class="text-xs text-stone-500">' + data.description + '</div>' +
+            '<div class="text-xs text-amber-400 mt-1">' + bonusTxt + '</div>' +
+          '</div>' +
+        '</div>' +
+        btnHtml +
+      '</div>' +
+      '<div class="mt-2 text-[10px] text-stone-600">ระดับ ' + (cur + 1) + '/' + data.levels.length + ' • ' + curData.name + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderDepthsTab() {
+  const list = document.getElementById('depths-list');
+  list.innerHTML = DEPTHS.map(function(depth) {
+    const isUnlocked   = state.unlockedDepths.includes(depth.level);
+    const isActive     = state.currentDepth === depth.level;
+    const prevUnlocked = depth.level === 1 || state.unlockedDepths.includes(depth.level - 1);
+    const canAfford    = !isUnlocked && prevUnlocked && state.gold >= depth.unlockCost;
+
+    const oresList = depth.ores.map(function(o) {
+      const ore = ORES[o.id];
+      return '<span class="rarity-' + ore.rarity + ' text-xs">' + ore.emoji + ore.name + '</span>';
+    }).join(' ');
+
+    const clickAttr = (isUnlocked && !isActive) ? 'onclick="switchDepth(' + depth.level + ')"' : '';
+
+    let actionBtn = '';
+    if (!isUnlocked) {
+      actionBtn = '<button onclick="unlockDepth(' + depth.level + ')"' +
+        (!canAfford ? ' disabled' : '') +
+        ' class="' + (canAfford ? 'bg-amber-700 hover:bg-amber-600 text-amber-100 cursor-pointer' : 'bg-stone-800 text-stone-600 cursor-not-allowed') + ' text-xs font-bold px-3 py-2 rounded-lg flex flex-col items-center gap-0.5 shrink-0">' +
+        '<i class="fa-solid fa-lock text-sm"></i>' +
+        '<span class="whitespace-nowrap">💰 ' + fmt(depth.unlockCost) + '</span>' +
+        '</button>';
+    } else {
+      actionBtn = '<div class="text-emerald-400 shrink-0"><i class="fa-solid fa-unlock text-sm"></i></div>';
+    }
+
+    const cardClass = isActive
+      ? 'is-active bg-amber-950/30 border-amber-800/40'
+      : isUnlocked
+        ? 'is-unlocked bg-stone-900/50 border-stone-800/40'
+        : 'bg-stone-950/50 border-stone-900/30';
+
+    const activeBadge = isActive
+      ? '<span class="text-[10px] bg-amber-700/50 text-amber-300 px-2 py-0.5 rounded-full font-bold">กำลังขุด</span>'
+      : '';
+
+    return '<div class="depth-card rounded-xl p-4 border ' + cardClass + '" ' + clickAttr + '>' +
+      '<div class="flex items-start justify-between gap-3">' +
+        '<div class="flex items-center gap-3 flex-1 min-w-0">' +
+          '<span class="text-3xl shrink-0">' + depth.emoji + '</span>' +
+          '<div class="min-w-0">' +
+            '<div class="font-bold text-stone-200 text-sm flex items-center gap-2 flex-wrap">ชั้น ' + depth.level + ': ' + depth.name + ' ' + activeBadge + '</div>' +
+            '<div class="text-xs text-stone-500 mt-0.5">' + depth.description + '</div>' +
+            '<div class="flex flex-wrap gap-1.5 mt-1.5">' + oresList + '</div>' +
+          '</div>' +
+        '</div>' +
+        actionBtn +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ===== TAB SWITCHING =====
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  document.querySelectorAll('.tab-content').forEach(function(el) {
+    el.classList.toggle('hidden', el.id !== 'tab-' + tab);
+  });
+  if (tab === 'bag')      renderBagTab();
+  if (tab === 'upgrades') renderUpgradesTab();
+  if (tab === 'depths')   renderDepthsTab();
+}
+
+// ===== SAVE / LOAD =====
+
+const SAVE_KEY = 'mining_clicker_v1';
+
 function saveGame() {
-    state.lastSaved = Date.now();
-    localStorage.setItem('creatorClickerState', JSON.stringify(state));
-    localStorage.setItem('creatorClickerUpgrades', JSON.stringify(upgrades.map(u => ({ id: u.id, level: u.level }))));
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      gold: state.gold,
+      totalGoldEarned: state.totalGoldEarned,
+      totalOresMined: state.totalOresMined,
+      totalOresSold: state.totalOresSold,
+      totalClicks: state.totalClicks,
+      currentDepth: state.currentDepth,
+      unlockedDepths: state.unlockedDepths,
+      bag: state.bag,
+      pickaxeLevel: state.pickaxeLevel,
+      bagLevel: state.bagLevel,
+      workerLevel: state.workerLevel,
+      smelterLevel: state.smelterLevel,
+    }));
+  } catch (e) { /* silent */ }
 }
 
 function loadGame() {
-    const savedState = localStorage.getItem('creatorClickerState');
-    const savedUpgrades = localStorage.getItem('creatorClickerUpgrades');
-    if (savedState) {
-        const parsedState = JSON.parse(savedState);
-        state = { ...state, ...parsedState };
-
-        // Ensure new V3 objects exist even for old saves
-        if (!state.equippedGear) state.equippedGear = { mic: null, camera: null, backdrop: null };
-        if (!state.inventory) state.inventory = [];
-        if (!state.achievements) state.achievements = [];
-        if (!state.totalClicks) state.totalClicks = 0;
-        // offline progress
-        const now = Date.now();
-        let diffSecs = (now - state.lastSaved) / 1000;
-
-        // Ensure offline cap is calculated first
-        let currentOfflineCapHours = 2; // base cap
-        if (savedUpgrades) {
-            const parsedUpg = JSON.parse(savedUpgrades);
-            const managerUpg = parsedUpg.find(u => u.id === 'manager_silver');
-            if (managerUpg) {
-                currentOfflineCapHours += (managerUpg.level * 8); // Manager power
-            }
-        }
-
-        const maxOfflineSecs = currentOfflineCapHours * 3600;
-        let cappedLine = '';
-        if (diffSecs > maxOfflineSecs) {
-            diffSecs = maxOfflineSecs;
-            cappedLine = `\n(รับรายได้ออฟไลน์สูงสุด ${currentOfflineCapHours} ชั่วโมง)`;
-        }
-
-        if (diffSecs > 0 && state.viewsPerSecond > 0) {
-            const idleGains = state.viewsPerSecond * diffSecs;
-            state.views += idleGains;
-            state.totalViews += idleGains;
-            console.log(`ยินดีต้อนรับกลับมา! คุณได้ยอดวิว ${Math.floor(idleGains)} วิวจากตอนที่ออฟไลน์ไป${cappedLine}`);
-        }
-    }
-    if (savedUpgrades) {
-        const parsed = JSON.parse(savedUpgrades);
-        parsed.forEach(savedUpg => {
-            const upg = upgrades.find(u => u.id === savedUpg.id);
-            if (upg) upg.level = savedUpg.level;
-        });
-    }
-    recalculateStats();
-}
-
-function recalculateStats() {
-    state.viewsPerClick = 1;
-    state.viewsPerSecond = 0;
-    state.autoClicksPerSecond = 0;
-    state.maxEnergy = 100;
-    state.energyRegen = 5;
-    state.offlineCapHours = 2;
-
-    upgrades.forEach(u => {
-        if (u.type === upgradeTypes.CLICK) {
-            state.viewsPerClick += (u.power * u.level);
-        } else if (u.type === upgradeTypes.IDLE) {
-            state.viewsPerSecond += (u.power * u.level);
-        } else if (u.type === upgradeTypes.AUTO_CLICK) {
-            state.autoClicksPerSecond += (u.power * u.level);
-        } else if (u.type === upgradeTypes.MAX_ENERGY) {
-            state.maxEnergy += (u.power * u.level);
-        } else if (u.type === upgradeTypes.ENERGY_REGEN) {
-            state.energyRegen += (u.power * u.level);
-        } else if (u.type === upgradeTypes.MANAGER) {
-            state.offlineCapHours += (u.power * u.level);
-        }
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    Object.assign(state, saved);
+    // Ensure all ore keys exist in bag
+    Object.keys(ORES).forEach(function(id) {
+      if (!(id in state.bag)) state.bag[id] = 0;
     });
-
-    if (state.energy > state.maxEnergy) {
-        state.energy = state.maxEnergy;
-    }
-
-    // Apply Title Buffs
-    activeTitleBuffs = { click: 1, idle: 1, global: 1 };
-    if (state.equippedTitle) {
-        const ach = allAchievements.find(a => a.id === state.equippedTitle);
-        if (ach) {
-            activeTitleBuffs[ach.buffType] = ach.buffValue;
-        }
-    }
-
-    // Apply Gear Buffs
-    Object.values(state.equippedGear).forEach(itemId => {
-        if (itemId) {
-            const gear = gachaPool.find(g => g.id === itemId);
-            if (gear) {
-                activeTitleBuffs[gear.buffType] *= gear.buffValue; // Multiply with title buffs
-            }
-        }
-    });
+  } catch (e) { /* silent */ }
 }
 
-function getUpgradeCost(upg) {
-    return Math.floor(upg.baseCost * Math.pow(upg.costMultiplier, upg.level));
-}
+// ===== GAME LOOP =====
 
-// UI Rendering
-function checkTiers() {
-    // Find the highest tier they qualify for
-    let currentTierIndex = tiers.findIndex(t => t.name === state.tierName);
-    if (currentTierIndex === -1) currentTierIndex = 0;
+let lastTick     = Date.now();
+let autoSaveTimer = 0;
 
-    let nextTier = tiers[currentTierIndex + 1];
-    if (nextTier && state.subscribers >= nextTier.req) {
-        // Prompt Prestige
-        if (confirm(`ยินดีด้วย! คุณถึง ${formatNumber(nextTier.req)} ซับแล้ว 🎉\n\nต้องการรับ "${nextTier.name}" ไหม?\n(คำเตือน: ยอดวิว, ซับ, และอัปเกรด จะถูกรีเซ็ต แต่คุณจะได้โบนัส x${nextTier.mult} ทุกอย่างถาวร!)`)) {
-            // Prestige Reset
-            state.views = 0;
-            state.totalViews = 0;
-            state.subscribers = 0;
-            state.energy = state.maxEnergy;
-            state.tierName = nextTier.name;
-            state.tierMultiplier = nextTier.mult;
-            state.inventory = [];
-            state.equippedGear = { mic: null, camera: null, backdrop: null };
+function gameTick() {
+  const now = Date.now();
+  const dt  = Math.min((now - lastTick) / 1000, 0.5);
+  lastTick  = now;
 
-            // Reset Upgrades
-            upgrades.forEach(u => u.level = 0);
-
-            recalculateStats();
-            renderUpgrades();
-            if (els.inventoryList) renderInventory();
-            updateUI();
-            saveGame();
-            alert('รีเซ็ตช่องสำเร็จ! เริ่มต้นตำนานบทใหม่พร้อมตัวคูณมหาศาล!');
-        }
+  const wps = workerOresPerSec();
+  if (wps > 0) {
+    state.workerAccum += wps * dt;
+    while (state.workerAccum >= 1) {
+      doMine(true, null);
+      state.workerAccum -= 1;
     }
-}
+  }
 
-function updateUI() {
-    state.subscribers = calculateSubscribers(state.totalViews);
-    checkTiers();
-
-    els.totalViews.innerHTML = `<i class="fa-solid fa-eye text-purple-400 text-xl"></i> ${formatNumber(state.views)}`;
-
-    let effectiveViewsPerSec = state.viewsPerSecond * activeTitleBuffs.idle * state.tierMultiplier * activeModifiers.viralMultiplier * activeModifiers.dramaMultiplier * activeTitleBuffs.global;
-    els.viewsPerSec.innerHTML = `<i class="fa-solid fa-bolt text-yellow-400 text-xl"></i> ${formatNumber(effectiveViewsPerSec)}`;
-
-    els.totalSubs.innerHTML = `<i class="fa-solid fa-users text-pink-400 text-xl"></i> ${formatNumber(state.subscribers)}`;
-
-    let effectiveClickPower = state.viewsPerClick * activeTitleBuffs.click * state.tierMultiplier * activeModifiers.viralMultiplier * activeTitleBuffs.global;
-    els.clickPower.innerText = formatNumber(effectiveClickPower);
-
-    // New UI elements (checking existence to prevent errors if HTML not fully updated yet)
-    if (els.diamondCount) els.diamondCount.innerText = formatNumber(state.diamonds);
-    if (els.tierName) els.tierName.innerText = state.tierName;
-    if (els.energyText) els.energyText.innerText = `${Math.floor(state.energy)} / ${state.maxEnergy}`;
-    if (els.energyBar) els.energyBar.style.width = `${(state.energy / state.maxEnergy) * 100}%`;
-
-    // Toggle Auto Click Button Visibility & State
-    if (els.toggleAutoClickBtn) {
-        if (state.autoClicksPerSecond > 0) {
-            els.toggleAutoClickBtn.classList.remove('hidden');
-            if (state.autoClickPaused) {
-                // Currently Paused -> Show "Resume" UI
-                els.toggleAutoClickBtn.classList.replace('bg-green-600/50', 'bg-red-600/50');
-                els.toggleAutoClickBtn.classList.replace('hover:bg-green-500/80', 'hover:bg-red-500/80');
-                els.toggleAutoClickBtn.classList.replace('text-green-200', 'text-red-200');
-                els.toggleAutoClickBtn.classList.replace('border-green-500/50', 'border-red-500/50');
-                els.autoClickIcon.className = "fa-solid fa-pause";
-                els.autoClickStatus.innerText = "ปิดออโต้คลิกอยู่";
-            } else {
-                // Currently Active -> Show "Active" UI
-                els.toggleAutoClickBtn.classList.replace('bg-red-600/50', 'bg-green-600/50');
-                els.toggleAutoClickBtn.classList.replace('hover:bg-red-500/80', 'hover:bg-green-500/80');
-                els.toggleAutoClickBtn.classList.replace('text-red-200', 'text-green-200');
-                els.toggleAutoClickBtn.classList.replace('border-red-500/50', 'border-green-500/50');
-                els.autoClickIcon.className = "fa-solid fa-play";
-                els.autoClickStatus.innerText = "เปิดออโต้คลิกอยู่";
-            }
-        } else {
-            els.toggleAutoClickBtn.classList.add('hidden');
-        }
-    }
-
-    // Update upgrade buttons affordability
-    upgrades.forEach(upg => {
-        const btn = document.getElementById(`upg-${upg.id}`);
-        if (btn) {
-            const cost = getUpgradeCost(upg);
-            const isAffordable = state.views >= cost;
-
-            // Toggle classes for available/unavailable styling
-            if (isAffordable) {
-                btn.classList.remove('opacity-50', 'grayscale', 'cursor-not-allowed');
-                btn.classList.add('cursor-pointer', 'affordable', 'hover:bg-purple-900/40');
-            } else {
-                btn.classList.add('opacity-50', 'grayscale', 'cursor-not-allowed');
-                btn.classList.remove('cursor-pointer', 'affordable', 'hover:bg-purple-900/40');
-            }
-        }
-    });
-}
-
-function renderUpgrades() {
-    els.upgradesList.innerHTML = '';
-    upgrades.forEach(upg => {
-        const cost = getUpgradeCost(upg);
-
-        const card = document.createElement('div');
-        card.id = `upg-${upg.id}`;
-        card.className = `upgrade-card flex items-center p-4 bg-black/40 border border-white/10 rounded-xl select-none relative overflow-hidden`;
-
-        card.innerHTML = `
-            <div class="w-12 h-12 rounded-full bg-purple-900/50 flex flex-shrink-0 items-center justify-center mr-4 shadow-inner">
-                <i class="fa-solid ${upg.icon} text-xl text-purple-300"></i>
-            </div>
-            <div class="flex-1">
-                <div class="flex justify-between items-baseline mb-1">
-                    <h3 class="font-bold text-white">${upg.name}</h3>
-                    <span class="text-xs font-bold text-purple-300 bg-purple-900/50 px-2 py-0.5 rounded-full">เลเวล ${upg.level}</span>
-                </div>
-                <p class="text-xs text-gray-400 mb-2">${upg.description}</p>
-                <div class="flex items-center gap-1 text-sm font-bold text-yellow-400">
-                    <i class="fa-solid fa-eye text-xs"></i> <span>${formatNumber(cost)}</span>
-                </div>
-            </div>
-        `;
-
-        card.addEventListener('click', () => buyUpgrade(upg.id));
-        els.upgradesList.appendChild(card);
-    });
-}
-
-function reRenderSpecificUpgrade(upgId) {
-    const upg = upgrades.find(u => u.id === upgId);
-    if (!upg) return;
-    const card = document.getElementById(`upg-${upgId}`);
-    if (card) {
-        const cost = getUpgradeCost(upg);
-        card.querySelector('span.text-xs.font-bold').innerText = `เลเวล ${upg.level}`;
-        card.querySelector('div.text-yellow-400 span').innerText = `${formatNumber(cost)}`;
-    }
-}
-
-// Logic
-function buyUpgrade(id) {
-    const upg = upgrades.find(u => u.id === id);
-    const cost = getUpgradeCost(upg);
-
-    if (state.views >= cost) {
-        state.views -= cost;
-        upg.level++;
-        recalculateStats();
-        reRenderSpecificUpgrade(id);
-        updateUI();
-        saveGame();
-    }
-}
-
-function createFloatingText(e, amount) {
-    // Use template
-    const templateContent = els.template.content.cloneNode(true);
-    const floatEl = templateContent.querySelector('.floating-text');
-    floatEl.innerText = `+${formatNumber(amount)}`;
-
-    // Position
-    const rect = els.clickerArea.getBoundingClientRect();
-
-    // Default to center of click area if no reliable event coordinates
-    let x = (rect.width / 2);
-    let y = (rect.height / 2) - 50;
-
-    if (e && e.clientX) {
-        x = e.clientX - rect.left - 20; // offset for center
-        y = e.clientY - rect.top - 20;
-    } else if (e && e.isAuto) {
-        // Randomize auto click position
-        x = (rect.width / 2) + (Math.random() * 100 - 50);
-        y = (rect.height / 2) - 50 + (Math.random() * 100 - 50);
-    }
-
-    floatEl.style.left = `${x}px`;
-    floatEl.style.top = `${y}px`;
-
-    els.clickerArea.appendChild(floatEl);
-
-    // Remove element after animation (1s)
-    setTimeout(() => {
-        floatEl.remove();
-    }, 1000);
-}
-
-// Interactions
-els.mainBtn.addEventListener('click', (e) => {
-    state.totalClicks++;
-    if (state.energy >= ENERGY_DRAIN_PER_CLICK) {
-        state.energy -= ENERGY_DRAIN_PER_CLICK;
-        const gained = state.viewsPerClick * state.tierMultiplier * activeModifiers.viralMultiplier;
-        state.views += gained;
-        state.totalViews += gained;
-
-        // Mission Tracking for Clicks
-        state.missions.forEach(m => {
-            if (m.type === 'click' && !m.completed) {
-                m.progress++;
-                if (m.progress >= m.target) m.completed = true;
-            }
-        });
-
-        createFloatingText(e, gained);
-        updateUI();
-    } else {
-        // Not enough energy visual feedback
-        els.mainBtn.classList.add('shake');
-        setTimeout(() => els.mainBtn.classList.remove('shake'), 500);
-    }
-});
-
-if (els.toggleAutoClickBtn) {
-    els.toggleAutoClickBtn.addEventListener('click', () => {
-        state.autoClickPaused = !state.autoClickPaused;
-        updateUI();
-        saveGame();
-    });
-}
-
-// Loops
-setInterval(() => {
-    // Energy Regen
-    if (state.energy < state.maxEnergy) {
-        state.energy += (state.energyRegen / 10);
-        if (state.energy > state.maxEnergy) state.energy = state.maxEnergy;
-    }
-
-    // Passive Views
-    if (state.viewsPerSecond > 0) {
-        // add 1/10th of viewsPerSecond every 100ms for smooth UI
-        const amount = (state.viewsPerSecond * state.tierMultiplier * activeModifiers.viralMultiplier * activeModifiers.dramaMultiplier) / 10;
-        state.views += amount;
-        state.totalViews += amount;
-    }
-
-    updateUI();
-}, 100);
-
-setInterval(() => {
-    checkAchievements();
-}, 2000);
-
-// Auto Click Loop
-let autoClickAccumulator = 0;
-setInterval(() => {
-    if (state.autoClicksPerSecond > 0 && !state.autoClickPaused) {
-        const clicksPerIter = state.autoClicksPerSecond / 10; // since loop runs 10 times a sec
-        autoClickAccumulator += clicksPerIter;
-
-        while (autoClickAccumulator >= 1 && state.energy >= ENERGY_DRAIN_PER_CLICK) {
-            state.energy -= ENERGY_DRAIN_PER_CLICK;
-
-            const gained = state.viewsPerClick * state.tierMultiplier * activeModifiers.viralMultiplier;
-            state.views += gained;
-            state.totalViews += gained;
-
-            // Randomly create floating text for auto-clicks so it looks alive
-            if (Math.random() > 0.5) {
-                createFloatingText({ isAuto: true }, gained);
-            }
-
-            autoClickAccumulator -= 1;
-            updateUI();
-        }
-    }
-}, 100);
-
-setInterval(() => {
+  autoSaveTimer += dt;
+  if (autoSaveTimer >= 30) {
     saveGame();
-}, 10000);
+    autoSaveTimer = 0;
+  }
 
-// ================= EVENT SYSTEMS =================
-
-// 1. Viral Event Logic
-function spawnViral() {
-    if (state.viralActive || state.dramaActive) return;
-
-    state.viralActive = true;
-    els.viralBtn.classList.remove('hidden');
-
-    // Random Position within screen bounds
-    const maxX = window.innerWidth - 100;
-    const maxY = window.innerHeight - 100;
-    els.viralBtn.style.left = `${Math.max(20, Math.random() * maxX)}px`;
-    els.viralBtn.style.top = `${Math.max(80, Math.random() * maxY)}px`;
-
-    // Despawn if not clicked in 5 seconds
-    const despawnTimer = setTimeout(() => {
-        if (state.viralActive) {
-            state.viralActive = false;
-            els.viralBtn.classList.add('hidden');
-        }
-    }, 5000);
-
-    // Click handler
-    els.viralBtn.onclick = () => {
-        clearTimeout(despawnTimer);
-        els.viralBtn.classList.add('hidden');
-
-        // Apply Buff
-        activeModifiers.viralMultiplier = 10;
-        updateUI();
-
-        // Expire Buff after 30s
-        setTimeout(() => {
-            activeModifiers.viralMultiplier = 1;
-            state.viralActive = false;
-            updateUI();
-        }, 30000);
-    };
+  updateUI();
 }
 
-// 2. Drama Event Logic
-let dramaClicks = 0;
-let dramaTimerInterval = null;
+// ===== INIT =====
 
-function spawnDrama() {
-    if (state.viralActive || state.dramaActive) return;
+function init() {
+  loadGame();
 
-    state.dramaActive = true;
-    activeModifiers.dramaMultiplier = 0.5; // Cut passive income in half
-    dramaClicks = 0;
+  document.getElementById('mine-btn').addEventListener('click', function(e) {
+    doMine(false, e);
+  });
 
-    let timeLeft = 10;
-    els.dramaTimer.innerText = timeLeft;
-    els.dramaProgressBar.style.width = '0%';
-    els.dramaOverlay.classList.remove('hidden');
-    updateUI();
+  document.getElementById('sell-all-btn').addEventListener('click', sellAll);
 
-    dramaTimerInterval = setInterval(() => {
-        timeLeft--;
-        els.dramaTimer.innerText = timeLeft;
-        if (timeLeft <= 0) {
-            endDrama(false);
-        }
-    }, 1000);
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { switchTab(btn.dataset.tab); });
+  });
+
+  updateUI();
+  renderBagTab();
+  renderUpgradesTab();
+  renderDepthsTab();
+
+  setInterval(gameTick, 100);
+
+  showToast('⛏️ ยินดีต้อนรับสู่เหมืองแร่คลิกเกอร์!', 'info');
 }
 
-function handleDramaClick() {
-    dramaClicks++;
-    els.dramaProgressBar.style.width = `${(dramaClicks / 20) * 100}%`;
-
-    // Shake button effect
-    els.apologyBtn.classList.add('scale-95');
-    setTimeout(() => els.apologyBtn.classList.remove('scale-95'), 50);
-
-    if (dramaClicks >= 20) {
-        endDrama(true);
-    }
-}
-
-function endDrama(success) {
-    clearInterval(dramaTimerInterval);
-    state.dramaActive = false;
-    activeModifiers.dramaMultiplier = 1;
-    els.dramaOverlay.classList.add('hidden');
-
-    if (!success) {
-        // Player failed, lose 10% of total views/subs theoretically, we'll just penalize total Views which recalculates subs
-        const penalty = state.totalViews * 0.1;
-        state.totalViews -= penalty;
-        if (state.totalViews < 0) state.totalViews = 0;
-        state.views -= penalty;
-        if (state.views < 0) state.views = 0;
-        alert("คุณอัดคลิปขอโทษไม่ทัน! ยอดวิวและผู้ติดตามหายไป 10%");
-    }
-    updateUI();
-}
-
-els.apologyBtn.addEventListener('click', handleDramaClick);
-
-// Random Spawners
-setInterval(() => {
-    // 10% chance every 30s to spawn Viral
-    if (Math.random() < 0.1) spawnViral();
-}, 30000);
-
-setInterval(() => {
-    // 5% chance every 45s to spawn Drama
-    if (Math.random() < 0.05) spawnDrama();
-}, 45000);
-
-// ================= MISSIONS SYSTEM =================
-function generateMissions() {
-    if (state.missions.length === 0) {
-        state.missions = [
-            { id: 1, desc: 'คลิก 50 ครั้ง', type: 'click', target: 50, progress: 0, reward: 5, completed: false, claimed: false },
-            { id: 2, desc: 'สะสม 10,000 วิว', type: 'views', target: 10000, progress: 0, reward: 10, completed: false, claimed: false },
-            { id: 3, desc: 'อัปเกรดอะไรก็ได้ 5 ครั้ง', type: 'upgrade', target: 5, progress: 0, reward: 5, completed: false, claimed: false }
-        ];
-    }
-}
-
-function renderMissions() {
-    if (!els.missionsList) return;
-    els.missionsList.innerHTML = '';
-
-    state.missions.forEach(m => {
-        // Update view progress dynamically
-        if (m.type === 'views' && !m.completed) {
-            m.progress = Math.floor(state.views);
-            if (m.progress >= m.target) m.completed = true;
-        }
-
-        const isDone = m.completed && !m.claimed;
-        const btnText = m.claimed ? 'รับแล้ว' : (isDone ? 'รับรางวัล' : `${formatNumber(m.progress)} / ${formatNumber(m.target)}`);
-        const btnClass = m.claimed ? 'bg-gray-600 cursor-not-allowed' : (isDone ? 'bg-green-500 hover:bg-green-400' : 'bg-slate-700 text-gray-400');
-
-        const card = document.createElement('div');
-        card.className = `flex justify-between items-center bg-black/40 p-3 rounded-xl border ${isDone ? 'border-green-500/50' : 'border-white/5'}`;
-        card.innerHTML = `
-            <div>
-                <p class="font-bold text-sm ${m.claimed ? 'text-gray-500 line-through' : 'text-white'}">${m.desc}</p>
-                <p class="text-xs text-sky-300 font-bold mt-1"><i class="fa-regular fa-gem"></i> ${m.reward}</p>
-            </div>
-            <button class="px-4 py-2 rounded-lg text-xs font-bold transition-colors ${btnClass}" ${m.claimed ? 'disabled' : ''}>
-                ${btnText}
-            </button>
-        `;
-
-        if (isDone) {
-            card.querySelector('button').onclick = () => {
-                state.diamonds += m.reward;
-                m.claimed = true;
-
-                // If all claimed, regenerate new ones
-                if (state.missions.every(mis => mis.claimed)) {
-                    state.missions = [];
-                    generateMissions();
-                }
-
-                renderMissions();
-                updateUI();
-                saveGame();
-            };
-        }
-
-        els.missionsList.appendChild(card);
-    });
-}
-
-// Track Upgrades for missions
-const originalBuyUpgrade = buyUpgrade;
-buyUpgrade = function (id) {
-    const prevLevel = upgrades.find(u => u.id === id).level;
-    originalBuyUpgrade(id);
-    const newLevel = upgrades.find(u => u.id === id).level;
-
-    if (newLevel > prevLevel) {
-        state.missions.forEach(m => {
-            if (m.type === 'upgrade' && !m.completed) {
-                m.progress++;
-                if (m.progress >= m.target) m.completed = true;
-            }
-        });
-        if (!els.missionsModal.classList.contains('hidden')) renderMissions();
-    }
-};
-
-// UI Listeners
-if (els.openMissionsBtn) {
-    els.openMissionsBtn.onclick = () => {
-        renderMissions();
-        els.missionsModal.classList.remove('hidden');
-    };
-    els.closeMissionsBtn.onclick = () => els.missionsModal.classList.add('hidden');
-
-    els.buyEnergyBtn.onclick = () => {
-        if (state.diamonds >= 10 && state.energy < state.maxEnergy) {
-            state.diamonds -= 10;
-            state.energy = state.maxEnergy;
-            updateUI();
-            saveGame();
-
-            // Visual feedback
-            els.buyEnergyBtn.classList.add('bg-green-500/40');
-            setTimeout(() => els.buyEnergyBtn.classList.remove('bg-green-500/40'), 300);
-        } else if (state.energy >= state.maxEnergy) {
-            alert('พลังงานเต็มอยู่แล้ว!');
-        } else {
-            alert('เพชรไม่พอ!');
-        }
-    };
-}
-
-if (els.openAchievementsBtn) {
-    els.openAchievementsBtn.onclick = () => {
-        renderAchievements();
-        els.achievementsModal.classList.remove('hidden');
-    };
-    els.closeAchievementsBtn.onclick = () => els.achievementsModal.classList.add('hidden');
-}
-
-// ================= ACHIEVEMENTS & TITLES =================
-function renderAchievements() {
-    if (!els.achievementsList) return;
-    els.achievementsList.innerHTML = '';
-
-    // Display Current Title Buff if equipped
-    if (state.equippedTitle) {
-        const ach = allAchievements.find(a => a.id === state.equippedTitle);
-        if (ach) {
-            els.currentTitleDisplay.innerText = ach.title;
-            els.currentTitleBuff.innerText = ach.buffText;
-        }
-    } else {
-        els.currentTitleDisplay.innerText = 'ยังไม่มีฉายา';
-        els.currentTitleBuff.innerText = '';
-    }
-
-    allAchievements.forEach(ach => {
-        const isUnlocked = state.achievements.includes(ach.id);
-        const isEquipped = state.equippedTitle === ach.id;
-
-        let progressText = '';
-        let progressPercent = 0;
-
-        if (!isUnlocked) {
-            let current = 0;
-            if (ach.type === 'clicks') current = state.totalClicks;
-            if (ach.type === 'total_views') current = state.totalViews;
-            if (ach.type === 'subs') current = state.subscribers;
-            if (ach.type === 'max_energy') current = state.maxEnergy;
-
-            progressPercent = Math.min(100, (current / ach.target) * 100);
-            progressText = `${formatNumber(current)} / ${formatNumber(ach.target)}`;
-        }
-
-        const card = document.createElement('div');
-        card.className = `flex flex-col gap-2 bg-black/40 p-3 rounded-xl border ${isEquipped ? 'border-yellow-500' : (isUnlocked ? 'border-yellow-500/30' : 'border-white/5 opacity-70')}`;
-
-        card.innerHTML = `
-            <div class="flex justify-between items-start">
-                <div>
-                    <h3 class="font-bold text-sm ${isUnlocked ? 'text-yellow-400' : 'text-gray-300'}">${ach.name}</h3>
-                    <p class="text-xs text-gray-500 mt-0.5">${ach.desc}</p>
-                </div>
-                <div class="text-right">
-                    ${isUnlocked
-                ? `<p class="text-xs font-bold text-green-400 mb-1">${ach.buffText}</p>
-                           <button class="px-3 py-1 bg-yellow-600/20 hover:bg-yellow-500/40 text-yellow-500 text-xs font-bold font-mono rounded-lg border border-yellow-500/50 transition-colors">
-                               ${isEquipped ? '<i class="fa-solid fa-check"></i> ใช้งานอยู่' : 'สวมใส่ฉายา: ' + ach.title}
-                           </button>`
-                : `<p class="text-xs font-mono text-gray-400">${progressText}</p>`
-            }
-                </div>
-            </div>
-            ${!isUnlocked ? `
-            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                <div class="h-full bg-yellow-500/50" style="width: ${progressPercent}%"></div>
-            </div>` : ''}
-        `;
-
-        if (isUnlocked && !isEquipped) {
-            card.querySelector('button').onclick = () => {
-                state.equippedTitle = ach.id;
-                recalculateStats();
-                updateUI();
-                renderAchievements();
-                saveGame();
-            };
-        }
-
-        els.achievementsList.appendChild(card);
-    });
-}
-
-function checkAchievements() {
-    let unlockedAny = false;
-    allAchievements.forEach(ach => {
-        if (!state.achievements.includes(ach.id)) {
-            let met = false;
-            if (ach.type === 'clicks' && state.totalClicks >= ach.target) met = true;
-            if (ach.type === 'total_views' && state.totalViews >= ach.target) met = true;
-            if (ach.type === 'subs' && state.subscribers >= ach.target) met = true;
-            if (ach.type === 'max_energy' && state.maxEnergy >= ach.target) met = true;
-
-            if (met) {
-                state.achievements.push(ach.id);
-                unlockedAny = true;
-                // Auto equip first title
-                if (!state.equippedTitle) {
-                    state.equippedTitle = ach.id;
-                    recalculateStats();
-                    updateUI();
-                }
-                setTimeout(() => alert(`🏆 ปลดล็อกความสำเร็จ: ${ach.name}!\nได้รับฉายาโบนัส: ${ach.title}`), 500);
-            }
-        }
-    });
-    if (unlockedAny) {
-        if (els.achievementsModal && !els.achievementsModal.classList.contains('hidden')) renderAchievements();
-        saveGame();
-    }
-}
-
-
-// ================= GACHA SYSTEM =================
-
-function rollGacha() {
-    const rand = Math.random() * 100;
-    let rarity = 'N';
-    if (rand < 1) rarity = 'SSR';       // 1%
-    else if (rand < 10) rarity = 'SR';  // 9%
-    else if (rand < 40) rarity = 'R';   // 30%
-    else rarity = 'N';                  // 60%
-
-    // Filter pool by rarity
-    const possibleItems = gachaPool.filter(g => g.rarity === rarity);
-    const item = possibleItems[Math.floor(Math.random() * possibleItems.length)];
-
-    return item;
-}
-
-function handleRoll(amount) {
-    const cost = amount === 1 ? 50 : 450;
-
-    if (state.diamonds < cost) {
-        alert('เพชรไม่พอ!');
-        return;
-    }
-
-    state.diamonds -= cost;
-    els.rollResultArea.innerHTML = '';
-
-    const results = [];
-    for (let i = 0; i < amount; i++) {
-        const item = rollGacha();
-        results.push(item);
-
-        // Add to inventory if not already owned
-        if (!state.inventory.includes(item.id)) {
-            state.inventory.push(item.id);
-        } else {
-            // Duplicate = refund 5 diamonds
-            state.diamonds += 5;
-        }
-    }
-
-    // Display Results with staggered animation
-    results.forEach((item, index) => {
-        setTimeout(() => {
-            const div = document.createElement('div');
-            div.className = `flex flex-col items-center justify-center min-w-[60px] p-2 border rounded-lg ${rarityBorders[item.rarity]} animate-bounce`;
-            div.innerHTML = `
-                <span class="text-xs ${rarityColors[item.rarity]}">${item.rarity}</span>
-                <span class="text-[10px] text-white text-center line-clamp-1 truncate w-full">${item.name}</span>
-            `;
-            els.rollResultArea.appendChild(div);
-        }, index * 150); // Stagger by 150ms
-    });
-
-    renderInventory();
-    updateUI();
-    saveGame();
-}
-
-function equipGear(itemId, type) {
-    if (state.equippedGear[type] === itemId) {
-        // Unequip if already equipped
-        state.equippedGear[type] = null;
-    } else {
-        state.equippedGear[type] = itemId;
-    }
-    recalculateStats();
-    updateUI();
-    renderInventory();
-    saveGame();
-}
-
-function renderInventory() {
-    if (!els.inventoryList) return;
-    els.inventoryList.innerHTML = '';
-
-    if (state.inventory.length === 0) {
-        els.inventoryList.innerHTML = '<div class="text-center text-xs text-gray-500 pt-10">ยังไม่มีอุปกรณ์ ลองใช้เพชรสุ่มดูสิ!</div>';
-        return;
-    }
-
-    // Group by owned status and type
-    state.inventory.forEach(itemId => {
-        const item = gachaPool.find(g => g.id === itemId);
-        if (!item) return;
-
-        const isEquipped = state.equippedGear[item.type] === item.id;
-
-        const card = document.createElement('div');
-        card.className = `p-2 rounded-xl flex justify-between items-center ${rarityBorders[item.rarity]} ${isEquipped ? 'ring-2 ring-white/50' : 'opacity-80'}`;
-
-        card.innerHTML = `
-            <div>
-                <p class="text-xs font-bold ${rarityColors[item.rarity]}">${item.rarity} | <span class="text-white">${item.name}</span></p>
-                <p class="text-[10px] text-green-300">${item.desc}</p>
-            </div>
-            <button class="px-3 py-1 text-[10px] font-bold rounded-lg transition-colors ${isEquipped ? 'bg-red-500/50 hover:bg-red-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'}">
-                ${isEquipped ? 'ถอด' : 'สวมใส่'}
-            </button>
-        `;
-
-        // Direct event listener attachment
-        card.querySelector('button').addEventListener('click', (e) => {
-            e.stopPropagation(); // prevent any bubble
-            equipGear(item.id, item.type);
-        });
-        els.inventoryList.appendChild(card);
-    });
-}
-
-if (els.openGachaBtn) {
-    els.openGachaBtn.onclick = () => {
-        els.gachaModal.classList.remove('hidden');
-    };
-    els.closeGachaBtn.onclick = () => els.gachaModal.classList.add('hidden');
-
-    els.roll1Btn.onclick = () => handleRoll(1);
-    els.roll10Btn.onclick = () => handleRoll(10);
-}
-
-if (els.openInventoryBtn) {
-    els.openInventoryBtn.onclick = () => {
-        renderInventory();
-        els.inventoryModal.classList.remove('hidden');
-    };
-    els.closeInventoryBtn.onclick = () => els.inventoryModal.classList.add('hidden');
-}
-
-if (els.mobileMenuBtn) {
-    els.mobileMenuBtn.onclick = () => {
-        els.featureButtonsContainer.classList.toggle('hidden');
-        els.featureButtonsContainer.classList.toggle('flex');
-    };
-
-    // Close menu when clicking outside (on clicker area)
-    els.clickerArea.addEventListener('click', () => {
-        if (!els.featureButtonsContainer.classList.contains('hidden') && window.innerWidth < 768) {
-            els.featureButtonsContainer.classList.add('hidden');
-            els.featureButtonsContainer.classList.remove('flex');
-        }
-    });
-}
-
-
-// Init
-// =================================================
-generateMissions();
-loadGame();
-renderUpgrades();
-updateUI();
+init();
